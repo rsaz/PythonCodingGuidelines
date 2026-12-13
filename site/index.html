@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Python coding guidelines</title>
-<meta name="claude:search" content="An interactive reference of Python coding guidelines written for both human developers and AI coding agents. Search and filter 95 rules by area and MUST/SHOULD/MAY level, see the agent verification loop, the modern uv and Ruff toolchain, Python 3.10 to 3.15 features, and copy a ready AGENTS.md. Similar to a style guide, linter rule catalogue or PEP 8 companion.">
+<meta name="claude:search" content="An animated, interactive reference of Python coding guidelines written for both human developers and AI coding agents. Search and filter 95 rules by area and MUST/SHOULD/MAY level, watch the agent verification loop and a terminal replay of the four gates, see Python 3.10 to 3.15 support windows, and copy a ready AGENTS.md. Similar to a style guide, linter rule catalogue or PEP 8 companion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -12,11 +12,11 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0c151f);--ink:light-dark(#121a24,#e7edf4);--mute:light-dark(#566270,#9babbb);
 --line:light-dark(#dfe5ec,#223446);--panel:light-dark(#f3f6f9,#122030);
---blue:#3776ab;--band:light-dark(#3776ab,#14304d);--deep:light-dark(#2b5b8a,#0f243a);--yel:#ffd43b;
---red:light-dark(#c2362b,#ff7b6e);--ok:light-dark(#1f7a4a,#5fd39a)}
+--blue:#3776ab;--sky:light-dark(#3776ab,#8fbbe6);--band:light-dark(#3776ab,#14304d);--deep:light-dark(#22496f,#0b1c2d);--yel:#ffd43b;
+--ok:#2fbf71;--ease:cubic-bezier(.2,.8,.2,1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
 h1{font-size:clamp(34px,5vw,52px);font-weight:700}
@@ -33,76 +33,152 @@ pre,.scroll{overflow-x:auto}.scroll a{flex:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+mark{background:color-mix(in srgb,var(--yel) 70%,transparent);color:inherit;border-radius:3px;padding:0 1px}
+
+/* scroll progress */
+#progress{position:fixed;inset:0 0 auto;height:4px;background:var(--yel);transform-origin:0 50%;transform:scaleX(0);z-index:20;pointer-events:none}
 
 /* hero */
-header.band{background:var(--band);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+header.band{position:relative;overflow:hidden;background:var(--band);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
+header.band::before{content:"";position:absolute;inset:-40px;background-image:radial-gradient(rgba(255,255,255,.16) 1.4px,transparent 1.6px);background-size:28px 28px;animation:drift 24s linear infinite;pointer-events:none}
+header.band::after{content:"";position:absolute;width:min(60vw,640px);aspect-ratio:1;right:-12vw;top:-30%;border-radius:50%;background:radial-gradient(circle,rgba(255,212,59,.22),transparent 65%);animation:sun 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes drift{to{transform:translate(28px,28px)}}
+@keyframes sun{to{transform:translate(-6vw,8%) scale(1.1)}}
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
 .hero p{color:#dce8f4;font-size:17px}
-.hero .kicker{color:var(--yel);font-weight:600;margin-bottom:14px}
-.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25)}
+.kicker{color:var(--yel);font-weight:600;margin-bottom:14px;animation:rise .7s var(--ease) both}
+h1 .w{display:inline-block;animation:rise .8s var(--ease) both;animation-delay:calc(var(--i)*70ms + 100ms)}
+.hero .intro{margin-top:16px;animation:rise .8s var(--ease) .55s both}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25);animation:rise .8s var(--ease) .7s both}
 .figs div{display:grid}
-.figs b{font:700 32px/1 "Space Grotesk",sans-serif;color:#fff}
+.figs b{font:700 32px/1 "Space Grotesk",sans-serif;color:#fff;font-variant-numeric:tabular-nums}
 .figs span{font-size:13px;color:#cfe0f0}
-#loop{width:100%;height:auto;display:block}
+#loop{width:100%;height:auto;display:block;animation:rise 1s var(--ease) .3s both}
 #loop text{font-family:"Space Grotesk",Inter,sans-serif}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s var(--ease) forwards;animation-delay:var(--d)}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flow{animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.node{transform-box:fill-box;transform-origin:center;animation:pop .6s var(--ease) both;animation-delay:var(--d)}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.gate .tick{transform-box:fill-box;transform-origin:center}
+.gate .lamp{animation:lamp 7s linear infinite;animation-delay:var(--d)}
+.gate .tick{animation:tick 7s linear infinite;animation-delay:var(--d)}
+@keyframes lamp{0%,52%{fill:#9aa7b5}54%,94%{fill:var(--ok)}97%,100%{fill:#9aa7b5}}
+@keyframes tick{0%,52%{opacity:0;transform:scale(.3)}55%{opacity:1;transform:scale(1.25)}58%,94%{opacity:1;transform:scale(1)}97%,100%{opacity:0}}
+#halo{transform-box:fill-box;transform-origin:center;animation:halo 1.6s ease-out infinite}
+@keyframes halo{from{opacity:.7;transform:scale(1)}to{opacity:0;transform:scale(2.6)}}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:saturate(1.4);border-bottom:1px solid var(--line)}
 nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
-nav a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px;white-space:nowrap}
+nav a{position:relative;padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px;white-space:nowrap;transition:background .2s}
+nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:4px;height:3px;border-radius:2px;background:var(--yel);transform:scaleX(0);transition:transform .35s var(--ease)}
 nav a:hover{background:var(--panel)}
+nav a[aria-current=true]::after{transform:scaleX(1)}
 @media(max-width:900px){nav{position:static}}
+
+/* section headings slide in as they scroll into view (text stays readable throughout) */
+@supports (animation-timeline:view()){
+ @media(prefers-reduced-motion:no-preference){
+  section h2,section .lede{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 60%}
+  .smell,.ver,tbody tr{animation:slide linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  #progress{animation:grow linear both;animation-timeline:scroll(root)}
+ }
+}
+@keyframes slide{from{transform:translateY(28px)}}
+@keyframes grow{to{transform:scaleX(1)}}
 
 /* explorer */
 .tools{display:grid;gap:12px;margin:20px 0 16px}
-#q{width:100%;min-height:48px;padding:10px 14px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
-#q:focus{border-color:var(--blue)}
+.search{position:relative}
+.search svg{position:absolute;left:14px;top:50%;width:20px;height:20px;transform:translateY(-50%);color:var(--mute);transition:color .2s,transform .3s var(--ease)}
+.search:focus-within svg{color:var(--blue);transform:translateY(-50%) rotate(-12deg) scale(1.1)}
+#q{width:100%;min-height:50px;padding:10px 14px 10px 44px;font-size:16px;border:2px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .3s}
+#q:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 5px color-mix(in srgb,var(--blue) 22%,transparent)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-size:14px;font-weight:600}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-size:14px;font-weight:600;transition:background .2s,color .2s,border-color .2s,transform .15s}
+.chip:hover{border-color:var(--blue)}
+.chip:active{transform:scale(.94)}
 .chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
 .count{color:var(--mute);font-size:14px;margin:4px 0 14px}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
 #rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
-.rule{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.rule{position:relative;border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px;animation:card .45s var(--ease) backwards;animation-delay:calc(var(--i)*35ms);transition:transform .25s var(--ease),box-shadow .25s,border-color .25s}
+.rule:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--blue) 50%,var(--line));box-shadow:0 12px 28px -14px color-mix(in srgb,var(--blue) 55%,transparent)}
+@keyframes card{from{opacity:0;transform:translateY(14px) scale(.97)}}
 .rule .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .rid{font:600 14px "JetBrains Mono",monospace;color:var(--mute)}
 .lv{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
 .lv.MUST{background:var(--blue);color:#fff}
-.lv.SHOULD{border:1.5px solid var(--blue);color:var(--blue)}
-:root[data-theme=dark] .lv.SHOULD{color:#8fbbe6;border-color:#8fbbe6}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lv.SHOULD{color:#8fbbe6;border-color:#8fbbe6}}
+.lv.SHOULD{border:1.5px solid var(--sky);color:var(--sky)}
 .lv.MAY{border:1.5px dashed var(--mute);color:var(--mute)}
 .rule p{margin:0;font-size:15px;color:var(--mute)}
 .rule .chk{margin-top:auto;font-size:13px;padding-top:8px;border-top:1px solid var(--line)}
 .rule .chk code{color:var(--ink)}
-.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+.more{display:flex;justify-content:center;margin-top:18px}
+.more button{min-height:48px;padding:10px 22px;border-radius:999px;border:2px solid var(--blue);background:var(--bg);color:var(--sky);font-weight:700;transition:background .2s,color .2s,transform .2s var(--ease)}
+.more button:hover{background:var(--blue);color:#fff;transform:translateY(-2px)}
+.more button span{display:inline-block;margin-left:6px;transition:transform .3s var(--ease)}
+.more button:hover span{transform:translateY(3px)}
+.empty{padding:28px;border:1px dashed var(--line);border-radius:12px;color:var(--mute);animation:card .4s var(--ease) both}
 
-/* steps */
+/* definition of done */
 .alt{background:var(--panel)}
-.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;counter-reset:s}
-.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:50%;background:var(--yel);color:#121a24;font-size:15px}
+.done{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:16px;margin-top:20px;align-items:start}
+.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;counter-reset:s}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;transition:transform .25s var(--ease),border-color .25s}
+.step.on{border-color:var(--ok);transform:translateY(-3px)}
+.step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:50%;background:var(--yel);color:#121a24;font-size:15px;transition:background .3s,color .3s}
+.step.on h3::before{background:var(--ok);color:#fff}
 .step p{font-size:15px;color:var(--mute);margin:0}
 .cmd{display:flex;align-items:center;gap:8px;background:var(--deep);color:#fff;border-radius:8px;padding:6px 6px 6px 12px;margin-top:auto}
 .cmd code{flex:1;font-size:13px}
-.copy{min-height:36px;min-width:64px;padding:6px 10px;border:0;border-radius:6px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600}
+.copy{position:relative;min-height:36px;min-width:72px;padding:6px 10px;border:0;border-radius:6px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600;transition:background .2s,transform .15s}
 .copy:hover{background:rgba(255,255,255,.28)}
-@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.copy:active{transform:scale(.92)}
+.copy.ok{background:var(--ok);animation:bump .45s var(--ease)}
+@keyframes bump{40%{transform:scale(1.12)}}
+.term{border-radius:14px;background:#0b1622;color:#d8e4ef;overflow:hidden;box-shadow:0 24px 50px -28px rgba(0,0,0,.6)}
+.term .bar{display:flex;gap:7px;align-items:center;padding:10px 14px;background:#132334;font-size:13px;color:#9bb0c4}
+.term .bar i{width:11px;height:11px;border-radius:50%;background:#ff5f57}.term .bar i:nth-child(2){background:#febc2e}.term .bar i:nth-child(3){background:#28c840;margin-right:8px}
+#term{margin:0;padding:16px;min-height:300px;font-size:13px;line-height:1.7;white-space:pre-wrap}
+#term .p{color:var(--yel)}#term .g{color:#5fd39a}#term .m{color:#8ea3b8}
+#term .cur{display:inline-block;width:8px;height:1.1em;vertical-align:-2px;background:#d8e4ef;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+@media(max-width:900px){.done{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
 
 /* toolchain */
 table{width:100%;border-collapse:collapse;margin-top:16px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-size:14px;color:var(--mute);font-weight:600}
-td b{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--blue)}
-:root[data-theme=dark] td b{color:#8fbbe6}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) td b{color:#8fbbe6}}
-td s{color:var(--mute)}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--panel)}
+td b{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--sky)}
+td.old{color:var(--mute);background:linear-gradient(currentColor,currentColor) no-repeat 0 55%/0% 1.5px}
+tbody tr:hover td.old{background-size:100% 1.5px;transition:background-size .5s var(--ease)}
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){td.old{animation:strike linear both;animation-timeline:view();animation-range:entry 40% cover 40%}}}
+@keyframes strike{to{background-size:100% 1.5px}}
 
 /* versions */
-.vers{display:grid;gap:10px;margin-top:20px}
-.ver{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.axis,.ver{display:grid;grid-template-columns:72px minmax(0,1fr);gap:16px}
+.axis{margin-top:20px;font-size:13px;color:var(--mute)}
+.ticks{position:relative;height:20px}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ver{align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
 .ver .n{font:700 30px/1 "Space Grotesk",sans-serif}
+.track{position:relative;height:14px;border-radius:7px;background:color-mix(in srgb,var(--line) 70%,transparent);margin:8px 0 10px}
+.seg{position:absolute;top:0;bottom:0;border-radius:7px;transform-origin:0 50%;animation:bar 1s var(--ease) both;animation-delay:calc(var(--i)*90ms + 200ms)}
+.seg.sec{background:color-mix(in srgb,var(--sky) 40%,transparent)}
+.seg.bug{background:var(--blue)}
+@keyframes bar{from{transform:scaleX(0)}}
+.today{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--yel);border-radius:1px}
+.today::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--yel);animation:ping 1.8s ease-out infinite}
+@keyframes ping{from{transform:scale(.6);opacity:.9}to{transform:scale(2.4);opacity:0}}
 .ver .st{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px}
 .st.eol{background:var(--line);color:var(--mute)}
 .st.sec{border:1.5px solid var(--mute);color:var(--mute)}
@@ -110,35 +186,43 @@ td s{color:var(--mute)}
 .st.new{background:var(--yel);color:#121a24}
 .ver ul{margin:0;padding-left:18px;columns:2 260px;column-gap:28px}
 .ver li{font-size:15px;break-inside:avoid;margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:22px;height:10px;border-radius:5px;margin-right:6px;vertical-align:0}
 
 /* review */
 .smells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 28px;margin-top:16px}
-.smell{padding:14px 0;border-bottom:1px solid var(--line)}
+.smell{position:relative;padding:14px 0 14px 18px;border-bottom:1px solid var(--line)}
+.smell::before{content:"";position:absolute;left:0;top:20px;width:8px;height:8px;border-radius:50%;background:var(--yel);transition:transform .25s var(--ease)}
+.smell:hover::before{transform:scale(1.8)}
 .smell b{display:block;margin-bottom:2px}
 .smell span{color:var(--mute);font-size:15px}
 
 /* agents.md */
 .agent{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
-.code{border-radius:12px;background:var(--deep);color:#e8f0f8;overflow:hidden}
+.code{border-radius:14px;background:var(--deep);color:#e8f0f8;overflow:hidden}
 .code .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
 .code pre{margin:0;padding:16px;max-height:520px;font-size:13px;line-height:1.55}
 @media(max-width:860px){.agent{grid-template-columns:minmax(0,1fr)}}
 .links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.links a{min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px}
+.links a{min-height:44px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px;transition:border-color .2s,transform .2s var(--ease)}
+.links a::after{content:"→";transition:transform .25s var(--ease)}
+.links a:hover{border-color:var(--blue);transform:translateY(-2px)}
+.links a:hover::after{transform:translateX(4px)}
 footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="progress" aria-hidden="true"></div>
 
 <header class="band">
  <div class="wrap hero">
   <div>
    <div class="kicker">Python 3.12+ · updated December 2026</div>
-   <h1>Python coding guidelines for humans and agents</h1>
-   <p style="margin-top:16px">One set of rules that people can read and AI coding agents can follow. Every rule has a stable ID, a MUST, SHOULD or MAY level, and the tool that enforces it, so review comments can say "violates ERR-02" and CI can prove it.</p>
+   <h1><span class="w" style="--i:0">Python</span> <span class="w" style="--i:1">coding</span> <span class="w" style="--i:2">guidelines</span> <span class="w" style="--i:3">for</span> <span class="w" style="--i:4">humans</span> <span class="w" style="--i:5">and</span> <span class="w" style="--i:6">agents</span></h1>
+   <p class="intro">One set of rules that people can read and AI coding agents can follow. Every rule has a stable ID, a MUST, SHOULD or MAY level, and the tool that enforces it, so review comments can say "violates ERR-02" and CI can prove it.</p>
    <div class="figs" id="figs"></div>
   </div>
   <svg id="loop" viewBox="0 0 520 390" role="img" aria-labelledby="loopt">
@@ -149,21 +233,17 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
     <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ff0bd"/></marker>
    </defs>
    <g fill="none" stroke-width="2.5">
-    <path d="M118 62H150" stroke="#fff" marker-end="url(#ah)"/>
-    <path d="M268 62H300" stroke="#fff" marker-end="url(#ah)"/>
-    <path d="M402 90V128" stroke="#fff" marker-end="url(#ah)"/>
-    <path d="M316 270C250 270 262 120 336 92" stroke="#ff9a8f" stroke-dasharray="7 6" marker-end="url(#ahr)"/>
-    <path d="M330 342H196" stroke="#8ff0bd" marker-end="url(#ahg)"/>
+    <path class="draw" style="--d:.5s" pathLength="1" d="M118 62H150" stroke="#fff" marker-end="url(#ah)"/>
+    <path class="draw" style="--d:.8s" pathLength="1" d="M268 62H300" stroke="#fff" marker-end="url(#ah)"/>
+    <path class="draw" style="--d:1.1s" pathLength="1" d="M402 90V128" stroke="#fff" marker-end="url(#ah)"/>
+    <path class="flow" d="M316 270C250 270 262 120 336 92" stroke="#ff9a8f" stroke-dasharray="7 6" marker-end="url(#ahr)"/>
+    <path class="draw" style="--d:1.5s" pathLength="1" d="M330 342H196" stroke="#8ff0bd" marker-end="url(#ahg)"/>
    </g>
    <g font-size="21" font-weight="700" text-anchor="middle">
-    <rect x="8" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/>
-    <text x="63" y="69" fill="#fff">Read</text>
-    <rect x="158" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/>
-    <text x="213" y="69" fill="#fff">Plan</text>
-    <rect x="308" y="34" width="190" height="56" rx="12" fill="#ffd43b"/>
-    <text x="403" y="69" fill="#121a24">Change + test</text>
-    <rect x="66" y="314" width="130" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#8ff0bd" stroke-width="1.5"/>
-    <text x="131" y="349" fill="#fff">Report</text>
+    <g class="node" style="--d:.35s"><rect x="8" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/><text x="63" y="69" fill="#fff">Read</text></g>
+    <g class="node" style="--d:.65s"><rect x="158" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/><text x="213" y="69" fill="#fff">Plan</text></g>
+    <g class="node" style="--d:.95s"><rect x="308" y="34" width="190" height="56" rx="12" fill="#ffd43b"/><text x="403" y="69" fill="#121a24">Change + test</text></g>
+    <g class="node" style="--d:1.6s"><rect x="66" y="314" width="130" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#8ff0bd" stroke-width="1.5"/><text x="131" y="349" fill="#fff">Report</text></g>
    </g>
    <g font-size="17" font-weight="600" fill="#fff">
     <text x="8" y="20">read AGENTS.md, then neighbours</text>
@@ -171,14 +251,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
     <text x="8" y="300" fill="#b8f5d4" font-size="16">all green: say what ran</text>
    </g>
    <g id="gates" font-size="17" font-weight="600"></g>
-   <circle r="9" fill="#ffd43b" stroke="#14304d" stroke-width="2" id="dot">
-    <animateMotion dur="7s" repeatCount="indefinite" rotate="0" path="M63 62H403V112H352V342H131"/>
-   </circle>
+   <g id="dot">
+    <circle id="halo" r="9" fill="none" stroke="#ffd43b" stroke-width="2"/>
+    <circle r="9" fill="#ffd43b" stroke="#14304d" stroke-width="2"/>
+    <animateMotion dur="7s" repeatCount="indefinite" path="M63 62H403V112H352V342H131"/>
+   </g>
   </svg>
  </div>
 </header>
 
-<nav aria-label="Sections"><div class="scroll">
+<nav aria-label="Sections"><div class="scroll" id="nav">
  <a href="#explorer">Rules</a><a href="#done">Definition of done</a><a href="#toolchain">Toolchain</a><a href="#versions">Python versions</a><a href="#review">Reviewing AI code</a><a href="#agents">AGENTS.md</a>
 </div></nav>
 
@@ -186,14 +268,18 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <section class="band" id="explorer">
  <div class="wrap">
   <h2>Find a rule</h2>
-  <p class="lede">Search by ID, keyword or Ruff code, such as <code>B904</code>, <code>Protocol</code> or <code>timeout</code>.</p>
+  <p class="lede">Search by ID, keyword or Ruff code, such as <code>B904</code>, <code>Protocol</code> or <code>timeout</code>. Press <kbd>/</kbd> to jump to the search box.</p>
   <div class="tools">
-   <input id="q" type="search" placeholder="Search rules" aria-label="Search rules" autocomplete="off">
+   <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>
+    <input id="q" type="search" placeholder="Search rules" aria-label="Search rules" autocomplete="off">
+   </div>
    <div class="chips" id="levels" role="group" aria-label="Level"></div>
    <div class="chips" id="areas" role="group" aria-label="Area"></div>
   </div>
   <div class="count" id="count" aria-live="polite"></div>
   <div id="rules"></div>
+  <div class="more" id="more"></div>
  </div>
 </section>
 
@@ -201,7 +287,16 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  <div class="wrap">
   <h2>Nothing is done until four gates pass</h2>
   <p class="lede">Run them in this order after every change, whoever made it. Then report the commands and their results. "Should work" is not a result.</p>
-  <div class="steps" id="steps"></div>
+  <div class="done">
+   <div class="steps" id="steps"></div>
+   <div>
+    <div class="term" aria-label="Terminal replay of the four gates">
+     <div class="bar"><i></i><i></i><i></i>examples/inventory</div>
+     <pre id="term"></pre>
+    </div>
+    <p class="note">Replay built from the example package's CI run on Python 3.14.</p>
+   </div>
+  </div>
  </div>
 </section>
 
@@ -216,8 +311,10 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 <section class="band alt" id="versions">
  <div class="wrap">
   <h2>Write the Python your requires-python allows</h2>
-  <p class="lede">Agents: use every feature up to the declared minimum version, and nothing newer. Support status as of December 2026.</p>
-  <div class="vers" id="vers"></div>
+  <p class="lede">Agents: use every feature up to the declared minimum version, and nothing newer. Support windows as of December 2026; the yellow line is today.</p>
+  <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
+  <div id="vers"></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Bug fixes</span><span><i style="background:color-mix(in srgb,var(--sky) 40%,transparent)"></i>Security fixes only</span><span><i style="background:var(--yel);width:2px;border-radius:0"></i>Today</span></div>
  </div>
 </section>
 
@@ -993,37 +1090,55 @@ const areas = data.areas || [];
 const rules = data.rules || [];
 const agentsMd = JSON.parse($('data-agents').textContent || '""');
 const LEVELS = ['MUST', 'SHOULD', 'MAY'];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function copy(text, btn) {
   const old = btn.textContent;
-  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; btn.classList.add('ok'); }
   catch { btn.textContent = 'Select and copy'; }
-  setTimeout(() => { btn.textContent = old; }, 1600);
+  setTimeout(() => { btn.textContent = old; btn.classList.remove('ok'); }, 1600);
 }
 
-/* hero figures */
+/* hero figures, counting up */
 const n = lv => rules.filter(r => r.level === lv).length;
-$('figs').innerHTML = [[rules.length, 'rules'], [n('MUST'), 'MUST'], [areas.length, 'areas'], ['4', 'gates to done']]
-  .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+const figs = [[rules.length, 'rules'], [n('MUST'), 'MUST'], [areas.length, 'areas'], [4, 'gates to done']];
+$('figs').innerHTML = figs.map(([v, l], i) => `<div><b id="fig-${i}">${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+if (!still) {
+  const t0 = performance.now() + 700, dur = 1100;
+  const tick = now => {
+    const k = Math.min(1, Math.max(0, (now - t0) / dur)), e = 1 - (1 - k) ** 3;
+    figs.forEach(([v], i) => { $('fig-' + i).textContent = Math.round(v * e); });
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
 
-/* gates in the hero picture */
+/* gates in the hero picture: each lights up as the dot passes */
 const gates = ['ruff format', 'ruff check', 'mypy --strict', 'pytest'];
 $('gates').innerHTML = gates.map((g, i) => {
-  const y = 128 + i * 46;
-  return `<rect x="330" y="${y}" width="168" height="38" rx="19" fill="#fff"/>` +
-    `<circle cx="352" cy="${y + 19}" r="8" fill="#1f7a4a"/><path d="M348 ${y + 19}l3 3l5-6" stroke="#fff" stroke-width="2" fill="none"/>` +
-    `<text x="368" y="${y + 25}" fill="#121a24" font-family="JetBrains Mono, monospace" font-size="16">${esc(g)}</text>`;
+  const y = 128 + i * 46, d = (i * 0.36).toFixed(2) + 's';
+  return `<g class="gate" style="--d:${d}"><rect x="330" y="${y}" width="168" height="38" rx="19" fill="#fff"/>` +
+    `<circle class="lamp" cx="352" cy="${y + 19}" r="9" fill="#2fbf71"/>` +
+    `<path class="tick" d="M347.5 ${y + 19}l3 3l5.5-6" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round"/>` +
+    `<text x="370" y="${y + 25}" fill="#121a24" font-family="JetBrains Mono, monospace" font-size="16">${esc(g)}</text></g>`;
 }).join('');
-if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('dot').remove();
+if (still) $('dot').remove();
 
 /* explorer */
-const state = { q: '', area: 'ALL', levels: new Set(LEVELS) };
+const state = { q: '', area: 'ALL', levels: new Set(LEVELS), all: false };
+const PREVIEW = 12;
 try {
   const saved = JSON.parse(localStorage.getItem('pcg-filter') || 'null');
-  if (saved) { state.area = saved.area || 'ALL'; state.levels = new Set(saved.levels || LEVELS); }
+  if (saved) { state.area = saved.area || 'ALL'; state.levels = new Set(saved.levels?.length ? saved.levels : LEVELS); }
 } catch {}
 const save = () => { try { localStorage.setItem('pcg-filter', JSON.stringify({ area: state.area, levels: [...state.levels] })); } catch {} };
 const areaById = Object.fromEntries(areas.map(a => [a.id, a]));
+const hl = (text, q) => {
+  const safe = esc(text);
+  if (!q) return safe;
+  const eq = esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return safe.replace(new RegExp(eq, 'gi'), m => `<mark>${m}</mark>`);
+};
 
 function chips() {
   $('levels').innerHTML = LEVELS.map(lv =>
@@ -1033,29 +1148,41 @@ function chips() {
 }
 
 function render() {
-  const q = state.q.trim().toLowerCase();
+  const q = state.q.trim();
+  const ql = q.toLowerCase();
   const hits = rules.filter(r =>
     state.levels.has(r.level) &&
     (state.area === 'ALL' || r.id.startsWith(state.area + '-')) &&
-    (!q || [r.id, r.title, r.why, r.check].join(' ').toLowerCase().includes(q)));
-  $('count').textContent = `${hits.length} of ${rules.length} rules`;
-  $('rules').innerHTML = hits.length ? hits.map(r => {
+    (!ql || [r.id, r.title, r.why, r.check].join(' ').toLowerCase().includes(ql)));
+  const unfiltered = !q && state.area === 'ALL' && state.levels.size === LEVELS.length;
+  const shown = unfiltered && !state.all ? hits.slice(0, PREVIEW) : hits;
+  $('count').innerHTML = shown.length < hits.length
+    ? `Showing <b>${shown.length}</b> of ${rules.length} rules. Search or pick an area to narrow down.`
+    : `<b>${hits.length}</b> of ${rules.length} rules`;
+  $('more').innerHTML = shown.length < hits.length
+    ? `<button type="button" id="showAll">Show all ${hits.length} rules<span aria-hidden="true">↓</span></button>` : '';
+  $('rules').innerHTML = hits.length ? shown.map((r, i) => {
     const a = areaById[r.id.split('-')[0]];
-    return `<article class="rule" id="rule-${esc(r.id)}">
-      <div class="top"><span class="rid">${esc(r.id)}</span><span class="lv ${esc(r.level)}">${esc(r.level)}</span></div>
-      <h3>${esc(r.title)}</h3><p>${esc(r.why)}</p>
-      <div class="chk">Enforced by <code>${esc(r.check)}</code>${a ? ` · <a href="${REPO}${esc(a.doc)}">${esc(a.name)}</a>` : ''}</div>
+    return `<article class="rule" id="rule-${esc(r.id)}" style="--i:${Math.min(i, 14)}">
+      <div class="top"><span class="rid">${hl(r.id, q)}</span><span class="lv ${esc(r.level)}">${esc(r.level)}</span></div>
+      <h3>${hl(r.title, q)}</h3><p>${hl(r.why, q)}</p>
+      <div class="chk">Enforced by <code>${hl(r.check, q)}</code>${a ? ` · <a href="${REPO}${esc(a.doc)}">${esc(a.name)}</a>` : ''}</div>
     </article>`;
   }).join('') : '<div class="empty">No rule matches. Try a broader word, or turn a level back on.</div>';
 }
 
-$('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+let timer;
+$('q').addEventListener('input', e => { clearTimeout(timer); timer = setTimeout(() => { state.q = e.target.value; render(); }, 120); });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('q') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); $('q').focus(); }
+});
 $('levels').addEventListener('click', e => {
   const b = e.target.closest('[data-lv]'); if (!b) return;
   const lv = b.dataset.lv;
   if (state.levels.has(lv) && state.levels.size > 1) state.levels.delete(lv); else state.levels.add(lv);
   save(); chips(); render();
 });
+$('more').addEventListener('click', e => { if (e.target.closest('#showAll')) { state.all = true; render(); } });
 $('areas').addEventListener('click', e => {
   const b = e.target.closest('[data-area]'); if (!b) return;
   state.area = b.dataset.area; save(); chips(); render();
@@ -1067,36 +1194,83 @@ const steps = [
   ['Format', 'Ruff rewrites layout so nobody argues about it.', 'uv run ruff format .'],
   ['Lint', 'Hundreds of bug, security and modernisation checks, with safe autofixes.', 'uv run ruff check --fix .'],
   ['Type-check', 'Strict mode. Zero errors, no new blanket ignores.', 'uv run mypy src tests'],
-  ['Test', 'Including the new test that failed before the change.', 'uv run pytest -x -q'],
+  ['Test', 'Including the new test that failed before the change.', 'uv run pytest --cov'],
 ];
 $('steps').innerHTML = steps.map(([t, d, c], i) =>
-  `<div class="step"><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="cmd"><code>${esc(c)}</code><button class="copy" type="button" id="cp-${i}" data-cmd="${esc(c)}">Copy</button></div></div>`).join('');
+  `<div class="step" id="step-${i}"><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="cmd"><code>${esc(c)}</code><button class="copy" type="button" id="cp-${i}" data-cmd="${esc(c)}">Copy</button></div></div>`).join('');
 $('steps').addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) copy(b.dataset.cmd, b); });
+
+/* terminal replay: types each command, prints its real output, lights the matching step */
+const outputs = [
+  ['9 files left unchanged'],
+  ['All checks passed!'],
+  ['Success: no issues found in 8 source files'],
+  ['====================== 20 passed in 0.66s ======================', 'Required test coverage of 90.0% reached. Total coverage: 90.91%'],
+];
+const term = $('term');
+const staticTerm = () => steps.map(([, , c], i) =>
+  `<span class="p">$</span> ${esc(c)}\n` + outputs[i].map(o => `<span class="g">${esc(o)}</span>`).join('\n')).join('\n') + '\n<span class="m">all four gates green</span>';
+if (still) {
+  term.innerHTML = staticTerm();
+} else {
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  let html = '', running = false;
+  const show = (cur = true) => { term.innerHTML = html + (cur ? '<span class="cur"></span>' : ''); };
+  async function replay() {
+    if (running) return; running = true;
+    for (;;) {
+      html = ''; document.querySelectorAll('.step').forEach(s => s.classList.remove('on'));
+      for (const [i, [, , c]] of steps.entries()) {
+        html += '<span class="p">$</span> '; show(); await sleep(350);
+        for (const ch of c) { html += esc(ch); show(); await sleep(28 + Math.random() * 40); }
+        html += '\n'; show(); await sleep(450);
+        for (const o of outputs[i]) { html += `<span class="g">${esc(o)}</span>\n`; show(); await sleep(160); }
+        $('step-' + i).classList.add('on'); await sleep(500);
+      }
+      html += '<span class="m">all four gates green: report what ran</span>\n'; show(); await sleep(4200);
+    }
+  }
+  term.innerHTML = staticTerm();
+  const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); replay(); } }, { threshold: .3 });
+  io.observe(term);
+}
 
 /* toolchain */
 const tools = [
   ['Python versions, environments, dependencies, lockfile', 'uv', 'pyenv, venv, pip, pip-tools, pipx, poetry'],
   ['Formatting', 'ruff format', 'black'],
   ['Linting and import sorting', 'ruff check', 'flake8 and plugins, isort, pyupgrade, pydocstyle'],
-  ['Type checking (one gate)', 'mypy or pyright', 'nothing; ty and pyrefly are the fast newcomers'],
+  ['Type checking (one gate)', 'mypy or pyright', 'untyped code; ty and pyrefly are the fast newcomers'],
   ['Tests', 'pytest + Hypothesis', 'unittest, nose'],
   ['Git hooks', 'pre-commit or prek', 'ad-hoc scripts'],
   ['Configuration', 'pyproject.toml', 'setup.py, setup.cfg, requirements.txt, pytest.ini, .pylintrc'],
   ['Vulnerability audit', 'pip-audit', 'safety'],
 ];
-$('tools').innerHTML = tools.map(([j, u, r]) => `<tr><td>${esc(j)}</td><td><b>${esc(u)}</b></td><td>${esc(r)}</td></tr>`).join('');
+$('tools').innerHTML = tools.map(([j, u, r]) => `<tr><td>${esc(j)}</td><td><b>${esc(u)}</b></td><td class="old">${esc(r)}</td></tr>`).join('');
 
-/* versions */
+/* versions: support windows on a shared 2021-10 .. 2031-10 scale */
+const START = 2021.75, SPAN = 10, TODAY = 2026.95;
+const pos = y => ((y - START) / SPAN * 100).toFixed(2);
+$('ticks').innerHTML = Array.from({ length: 5 }, (_, i) => 2022 + i * 2)
+  .map(y => `<span style="left:${pos(y)}%">${y}</span>`).join('');
 const vers = [
-  ['3.15', 'new', 'Newest · Oct 2026', ['lazy import (PEP 810)', 'UTF-8 mode by default (PEP 686)', 'profiling sampling profiler (PEP 799)', '[*xs for xs in groups] (PEP 798)', 'closed TypedDict (PEP 728)']],
-  ['3.14', 'bug', 'Bug fixes · recommended', ['t-strings for safe templating (PEP 750)', 'Lazy annotations, annotationlib (PEP 649)', 'Free-threaded build supported (PEP 779)', 'concurrent.interpreters (PEP 734)', 'except A, B: without parentheses', 'uuid7(), compression.zstd']],
-  ['3.13', 'sec', 'Security fixes', ['New REPL', 'TypeIs, ReadOnly, type parameter defaults', '@warnings.deprecated', 'copy.replace(), Queue.shutdown()']],
-  ['3.12', 'sec', 'Security fixes · guide baseline', ['def f[T](x: T) and type Alias = ... (PEP 695)', 'Nested f-string quotes (PEP 701)', '@override', 'itertools.batched']],
-  ['3.11', 'sec', 'Security fixes', ['TaskGroup, asyncio.timeout', 'ExceptionGroup, except*', 'tomllib, Self, add_note()', 'About 25% faster']],
-  ['3.10', 'eol', 'End of life Oct 2026', ['match statement', 'X | Y unions', 'zip(strict=True)']],
+  ['3.15', 'new', 'Newest · Oct 2026', 2026.75, 2028.75, ['lazy import (PEP 810)', 'UTF-8 mode by default (PEP 686)', 'profiling sampling profiler (PEP 799)', '[*xs for xs in groups] (PEP 798)', 'closed TypedDict (PEP 728)']],
+  ['3.14', 'bug', 'Bug fixes · recommended', 2025.75, 2027.75, ['t-strings for safe templating (PEP 750)', 'Lazy annotations, annotationlib (PEP 649)', 'Free-threaded build supported (PEP 779)', 'concurrent.interpreters (PEP 734)', 'except A, B: without parentheses', 'uuid7(), compression.zstd']],
+  ['3.13', 'sec', 'Security fixes', 2024.75, 2026.75, ['New REPL', 'TypeIs, ReadOnly, type parameter defaults', '@warnings.deprecated', 'copy.replace(), Queue.shutdown()']],
+  ['3.12', 'sec', 'Security fixes · guide baseline', 2023.75, 2025.33, ['def f[T](x: T) and type Alias = ... (PEP 695)', 'Nested f-string quotes (PEP 701)', '@override', 'itertools.batched']],
+  ['3.11', 'sec', 'Security fixes', 2022.75, 2024.33, ['TaskGroup, asyncio.timeout', 'ExceptionGroup, except*', 'tomllib, Self, add_note()', 'About 25% faster']],
+  ['3.10', 'eol', 'End of life Oct 2026', 2021.75, 2023.33, ['match statement', 'X | Y unions', 'zip(strict=True)']],
 ];
-$('vers').innerHTML = vers.map(([v, cls, st, fs]) =>
-  `<div class="ver"><div class="n">${esc(v)}</div><div><span class="st ${cls}">${esc(st)}</span><ul>${fs.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>`).join('');
+$('vers').innerHTML = vers.map(([v, cls, st, rel, bugEnd, fs], i) => {
+  const eol = Math.min(rel + 5, START + SPAN);
+  return `<div class="ver"><div class="n">${esc(v)}</div><div>
+    <div class="track" role="img" aria-label="Python ${esc(v)}: bug fixes until ${Math.floor(bugEnd)}, security fixes until ${Math.floor(rel + 5)}">
+      <div class="seg sec" style="--i:${i};left:${pos(rel)}%;width:${pos(START + eol - rel)}%"></div>
+      <div class="seg bug" style="--i:${i};left:${pos(rel)}%;width:${pos(START + bugEnd - rel)}%"></div>
+      <div class="today" style="left:${pos(TODAY)}%"></div>
+    </div>
+    <span class="st ${cls}">${esc(st)}</span><ul>${fs.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>`;
+}).join('');
 
 /* review smells */
 const smells = [
@@ -1118,6 +1292,20 @@ $('smells').innerHTML = smells.map(([t, d]) => `<div class="smell"><b>${esc(t)}<
 /* AGENTS.md */
 $('agentsmd').textContent = agentsMd;
 $('copyAgents').addEventListener('click', e => copy(agentsMd, e.currentTarget));
+
+/* nav: underline the section in view */
+const links = [...document.querySelectorAll('#nav a')];
+const spy = new IntersectionObserver(es => {
+  for (const e of es) if (e.isIntersecting) links.forEach(a => a.setAttribute('aria-current', String(a.hash === '#' + e.target.id)));
+}, { rootMargin: '-45% 0px -50% 0px' });
+document.querySelectorAll('main section').forEach(s => spy.observe(s));
+
+/* scroll progress fallback where scroll-driven animations are missing */
+if (!still && !CSS.supports('animation-timeline: scroll()')) {
+  const bar = $('progress');
+  const upd = () => { const h = document.documentElement; bar.style.transform = `scaleX(${h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)})`; };
+  addEventListener('scroll', upd, { passive: true }); upd();
+}
 }
 </script>
 </body>
