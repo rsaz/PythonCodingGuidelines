@@ -27,7 +27,7 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/build.py --check
       - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: site
       - id: deployment
