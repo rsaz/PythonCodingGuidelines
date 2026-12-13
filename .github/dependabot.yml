@@ -1,8 +1,8 @@
 version: 2
 updates:
-  # Keep the actions used by this repo's own workflows current.
+  # Keep the actions in this repo's workflows and in the CI template current.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ["/", "/templates"]
     schedule:
       interval: monthly
     groups:
