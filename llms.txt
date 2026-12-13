@@ -1,0 +1,35 @@
+# Python Coding Guidelines
+
+> Modern Python (3.12+) coding guidelines for humans and AI coding agents. Every rule has a stable ID (e.g. TYP-05), a level (MUST/SHOULD/MAY) and the tool that enforces it. Toolchain: uv, Ruff, mypy or pyright (strict), pytest, pre-commit.
+
+Agents: start with templates/AGENTS.md (the operational rules, under 100 lines). Load rules.toml (TOML, parse with tomllib) for the full catalogue with rationale. Local repository conventions override this guide.
+
+## Core
+
+- [AGENTS.md template](templates/AGENTS.md): commands, definition of done, hard rules, style summary
+- [rules.toml](rules.toml): machine-readable catalogue of all rules
+- [Rule index](docs/rules.md): all rules as Markdown tables
+- [Principles](docs/00-principles.md): the nine principles behind the rules
+
+## Chapters
+
+- [Project & tooling](docs/01-project-and-tooling.md): uv, pyproject.toml, src layout, Ruff, type checkers, PEP 723
+- [Style & naming](docs/02-style-and-naming.md): naming table, modern idioms, function design
+- [Type hints](docs/03-type-hints.md): PEP 695, Protocol, alternatives to Any, narrowing
+- [Docstrings & comments](docs/04-docstrings-and-comments.md): Google style without types
+- [Data & API design](docs/05-data-and-api-design.md): dataclasses, Pydantic, StrEnum, pure core
+- [Errors & logging](docs/06-errors-and-logging.md): exception chaining, actionable messages, logging
+- [Async & concurrency](docs/07-async-and-concurrency.md): TaskGroup, timeouts, free-threading
+- [Testing](docs/08-testing.md): pytest, fakes, Hypothesis, test integrity
+- [Security](docs/09-security.md): secrets, injection, t-strings, supply chain
+- [Performance](docs/10-performance.md): profiling and data structures
+- [Modern Python by version](docs/11-modern-python.md): 3.10 to 3.15 features
+- [Agentic coding protocol](docs/12-agentic-coding.md): the agent loop; reviewing AI-written code
+- [Building AI systems](docs/13-building-ai-systems.md): structured output, tools, MCP, evals, tracing
+
+## Optional
+
+- [Example package](examples/inventory): reference implementation with tests
+- [pyproject.toml template](templates/pyproject.toml)
+- [pre-commit template](templates/.pre-commit-config.yaml)
+- [CI template](templates/.github/workflows/ci.yml)

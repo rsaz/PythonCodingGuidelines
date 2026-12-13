@@ -1,0 +1,63 @@
+[project]
+name = "inventory"
+version = "0.1.0"
+description = "A small, fully typed example package for the Python Coding Guidelines."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.18",
+    "pytest>=8.4",
+    "pytest-cov>=6.0",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.9"]
+build-backend = "uv_build"
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+    "COM812",  # conflicts with the formatter
+    "D203",    # incompatible with D211
+    "D213",    # incompatible with D212
+    "CPY001",  # no copyright header required
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "D", "PLR2004", "INP001"]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool"]
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--doctest-modules", "-ra"]
+testpaths = ["tests", "src"]
+xfail_strict = true
+filterwarnings = ["error"]
+
+[tool.coverage.run]
+branch = true
+source = ["inventory"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+exclude_also = ["assert_never\\(", "\\.\\.\\.$"]

@@ -1,0 +1,793 @@
+# Python Coding Guidelines: machine-readable rule catalogue.
+#
+# This file is the single source of truth for every rule in the guide.
+# Humans read docs/; agents can load this file with the standard library:
+#
+#     import tomllib
+#     rules = tomllib.loads(Path("rules.toml").read_text())["rule"]
+#
+# Levels follow RFC 2119:
+#   MUST   -> a violation blocks merge (CI enforces it where a tool exists)
+#   SHOULD -> the default; deviate only with a written reason (comment or PR)
+#   MAY    -> recommended option, use when it fits
+#
+# `check` names the tool and rule code that enforce a rule automatically.
+# "review" means a human (or reviewing agent) has to check it.
+
+schema_version = 1
+updated = "2026-12-13"
+python_baseline = "3.12"
+python_recommended = "3.14"
+
+[[area]]
+id = "ENV"
+name = "Project & tooling"
+doc = "docs/01-project-and-tooling.md"
+
+[[area]]
+id = "STY"
+name = "Style & naming"
+doc = "docs/02-style-and-naming.md"
+
+[[area]]
+id = "TYP"
+name = "Type hints"
+doc = "docs/03-type-hints.md"
+
+[[area]]
+id = "DOC"
+name = "Docstrings & comments"
+doc = "docs/04-docstrings-and-comments.md"
+
+[[area]]
+id = "DAT"
+name = "Data modelling & API design"
+doc = "docs/05-data-and-api-design.md"
+
+[[area]]
+id = "ERR"
+name = "Errors & logging"
+doc = "docs/06-errors-and-logging.md"
+
+[[area]]
+id = "CON"
+name = "Async & concurrency"
+doc = "docs/07-async-and-concurrency.md"
+
+[[area]]
+id = "TST"
+name = "Testing"
+doc = "docs/08-testing.md"
+
+[[area]]
+id = "SEC"
+name = "Security & supply chain"
+doc = "docs/09-security.md"
+
+[[area]]
+id = "PRF"
+name = "Performance"
+doc = "docs/10-performance.md"
+
+[[area]]
+id = "AGT"
+name = "Agentic coding protocol"
+doc = "docs/12-agentic-coding.md"
+
+[[area]]
+id = "AIS"
+name = "Building AI systems in Python"
+doc = "docs/13-building-ai-systems.md"
+
+# --------------------------------------------------------------------------
+# ENV: project & tooling
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "ENV-01"
+level = "MUST"
+title = "Declare the project in pyproject.toml"
+why = "One standard file (PEP 621) that every tool and agent knows how to read. setup.py, setup.cfg and requirements.txt as the source of truth are legacy."
+check = "review"
+
+[[rule]]
+id = "ENV-02"
+level = "MUST"
+title = "Pin the interpreter with requires-python and .python-version"
+why = "Agents pick syntax from the declared version. Without it they guess, and guess either too old (verbose) or too new (crashes)."
+check = "uv"
+
+[[rule]]
+id = "ENV-03"
+level = "MUST"
+title = "Commit a lockfile (uv.lock or pylock.toml)"
+why = "Reproducible installs for humans, CI and agents. The same commit must resolve to the same packages everywhere."
+check = "uv lock --check"
+
+[[rule]]
+id = "ENV-04"
+level = "SHOULD"
+title = "Use uv to manage Python, environments and dependencies"
+why = "One fast tool replaces pyenv, venv, pip, pip-tools and pipx. `uv run` makes every command reproducible without activating anything."
+check = "review"
+
+[[rule]]
+id = "ENV-05"
+level = "SHOULD"
+title = "Use the src/ layout"
+why = "Tests run against the installed package, not the working directory, which catches packaging bugs and import accidents."
+check = "review"
+
+[[rule]]
+id = "ENV-06"
+level = "MUST"
+title = "Put dev tools in [dependency-groups], not in runtime dependencies"
+why = "PEP 735 groups keep pytest, ruff and type checkers out of what your users install."
+check = "review"
+
+[[rule]]
+id = "ENV-07"
+level = "MUST"
+title = "Format and lint with Ruff"
+why = "Ruff replaces black, isort, flake8, pyupgrade, pydocstyle and bandit-lite in one tool that runs in milliseconds, which matters when an agent runs it after every edit."
+check = "ruff format --check; ruff check"
+
+[[rule]]
+id = "ENV-08"
+level = "MUST"
+title = "Type-check in strict mode in CI"
+why = "Types are the cheapest test suite there is, and the clearest contract you can hand an agent."
+check = "mypy --strict | pyright | ty"
+
+[[rule]]
+id = "ENV-09"
+level = "SHOULD"
+title = "Run the same checks in pre-commit and CI"
+why = "A check that only runs in CI is found late. A check that only runs locally is skipped. Run it in both places."
+check = "pre-commit"
+
+[[rule]]
+id = "ENV-10"
+level = "SHOULD"
+title = "Ship an AGENTS.md at the repo root"
+why = "It is where coding agents look for commands, conventions and boundaries. Keep it short, specific and runnable."
+check = "review"
+
+# --------------------------------------------------------------------------
+# STY: style & naming
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "STY-01"
+level = "MUST"
+title = "snake_case for variables, functions, methods, modules and packages"
+why = "PEP 8. Collection variables included: `user_ids`, never `userIds` or `myList`."
+check = "ruff N802 N803 N806 N815 N816"
+
+[[rule]]
+id = "STY-02"
+level = "MUST"
+title = "PascalCase for classes, type aliases, type variables and Protocols"
+why = "PEP 8. No `I` prefix for interfaces: use `Repository(Protocol)`, not `IRepository`."
+check = "ruff N801"
+
+[[rule]]
+id = "STY-03"
+level = "MUST"
+title = "UPPER_SNAKE_CASE for module-level constants, annotated with Final"
+why = "`MAX_RETRIES: Final = 3` signals intent to readers and lets the type checker reject reassignment."
+check = "type checker (Final)"
+
+[[rule]]
+id = "STY-04"
+level = "SHOULD"
+title = "Names say what, not how: user_by_id, not dict_of_users"
+why = "Avoid encoding the type in the name (the annotation already says it). Avoid abbreviations an outsider would not guess."
+check = "review"
+
+[[rule]]
+id = "STY-05"
+level = "MUST"
+title = "Never shadow builtins (id, type, list, input, filter, hash)"
+why = "Shadowing creates bugs at a distance that humans and agents both miss."
+check = "ruff A001 A002"
+
+[[rule]]
+id = "STY-06"
+level = "MUST"
+title = "Absolute imports, sorted, one per line, no wildcard imports"
+why = "Greppable, deterministic and merge-friendly. `from x import *` hides where names come from."
+check = "ruff I F403 TID252"
+
+[[rule]]
+id = "STY-07"
+level = "SHOULD"
+title = "Prefer pathlib, f-strings, comprehensions and match over their legacy forms"
+why = "Modern idioms are shorter and harder to get wrong. Let pyupgrade-style rules rewrite old code."
+check = "ruff UP PTH C4 FURB SIM"
+
+[[rule]]
+id = "STY-08"
+level = "SHOULD"
+title = "Keep functions short, with low complexity and at most ~5 parameters"
+why = "Small units fit in one screen and in one context window, and they can be tested in isolation."
+check = "ruff C901 PLR0913 PLR0912"
+
+[[rule]]
+id = "STY-09"
+level = "SHOULD"
+title = "Make boolean and optional parameters keyword-only"
+why = "`send(msg, retry=True)` reads better than `send(msg, True)`. Use `*` in the signature."
+check = "ruff FBT001 FBT002"
+
+[[rule]]
+id = "STY-10"
+level = "MUST"
+title = "Leave no dead code: no commented-out code, unused imports, variables or arguments"
+why = "Dead code misleads readers, and agents happily 'fix' it back to life."
+check = "ruff ERA001 F401 F841 ARG"
+
+# --------------------------------------------------------------------------
+# TYP: type hints
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "TYP-01"
+level = "MUST"
+title = "Annotate every public function, method and class attribute"
+why = "Signatures are the contract. Locals may be inferred."
+check = "ruff ANN; mypy --strict"
+
+[[rule]]
+id = "TYP-02"
+level = "MUST"
+title = "Use builtin generics and the | union: list[int], dict[str, X], X | None"
+why = "typing.List, Dict, Optional and Union are deprecated aliases (PEP 585, PEP 604)."
+check = "ruff UP006 UP007 UP045"
+
+[[rule]]
+id = "TYP-03"
+level = "SHOULD"
+title = "Use PEP 695 syntax for generics and aliases (Python 3.12+)"
+why = "`def first[T](xs: Sequence[T]) -> T` and `type Json = ...` replace TypeVar boilerplate."
+check = "ruff UP040 UP046 UP047"
+
+[[rule]]
+id = "TYP-04"
+level = "SHOULD"
+title = "Accept abstract types, return concrete types"
+why = "Parameters take `Iterable`, `Sequence` or `Mapping` from collections.abc; return values are `list` or `dict`. Callers get flexibility and precision."
+check = "review"
+
+[[rule]]
+id = "TYP-05"
+level = "MUST"
+title = "Avoid Any; use object, a Protocol, a TypeVar or a TypedDict"
+why = "Any switches the checker off silently, and the gap spreads through everything that touches it."
+check = "ruff ANN401"
+
+[[rule]]
+id = "TYP-06"
+level = "MUST"
+title = "Every type: ignore names an error code and a reason"
+why = "`# type: ignore[arg-type]  # lib stub is wrong, see #123`. A blanket ignore hides future errors too."
+check = "ruff PGH003; mypy warn_unused_ignores"
+
+[[rule]]
+id = "TYP-07"
+level = "SHOULD"
+title = "Use Protocol for interfaces, not ABC inheritance"
+why = "Structural typing: anything with the right shape fits, including test fakes, with no inheritance coupling."
+check = "review"
+
+[[rule]]
+id = "TYP-08"
+level = "SHOULD"
+title = "Mark overrides with @override, constants with Final, closed choices with Literal or Enum"
+why = "They encode intent the checker can verify (PEP 698, PEP 591, PEP 586)."
+check = "mypy/pyright"
+
+[[rule]]
+id = "TYP-09"
+level = "SHOULD"
+title = "Narrow with TypeIs, assert_never and match instead of cast"
+why = "`cast` is an unchecked lie. Narrowing is proven by the checker, and `assert_never` makes non-exhaustive matches a type error."
+check = "review"
+
+[[rule]]
+id = "TYP-10"
+level = "SHOULD"
+title = "Ship py.typed in libraries"
+why = "PEP 561: without it, downstream checkers (and agents reading inferred types) treat your package as untyped."
+check = "review"
+
+# --------------------------------------------------------------------------
+# DOC: docstrings & comments
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "DOC-01"
+level = "MUST"
+title = "Public modules, classes and functions have a Google-style docstring"
+why = "The docstring is the contract an agent reads before calling your code. Use Args, Returns, Raises and Example sections."
+check = "ruff D (convention = google)"
+
+[[rule]]
+id = "DOC-02"
+level = "MUST"
+title = "Do not repeat types in docstrings"
+why = "The annotation is the source of truth. `Args: a: First addend.`, not `a (int): ...`. Duplicates drift."
+check = "review"
+
+[[rule]]
+id = "DOC-03"
+level = "SHOULD"
+title = "Document Raises: every exception a caller is expected to handle"
+why = "Exceptions are part of the API, and Python has no checked exceptions to tell you."
+check = "ruff DOC501 (preview)"
+
+[[rule]]
+id = "DOC-04"
+level = "SHOULD"
+title = "Comments explain why, never what"
+why = "Code says what. A comment earns its place with intent, constraints, links to issues or surprising decisions."
+check = "review"
+
+[[rule]]
+id = "DOC-05"
+level = "SHOULD"
+title = "Give examples as doctests where they are short and deterministic"
+why = "Examples that run cannot rot. Run them with `pytest --doctest-modules`."
+check = "pytest --doctest-modules"
+
+# --------------------------------------------------------------------------
+# DAT: data modelling & API design
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "DAT-01"
+level = "SHOULD"
+title = "Model internal data with @dataclass(frozen=True, slots=True, kw_only=True)"
+why = "Immutable, memory-lean and explicit at the call site. Reach for a plain class only when you need behaviour that dataclasses cannot give."
+check = "review"
+
+[[rule]]
+id = "DAT-02"
+level = "MUST"
+title = "Validate untrusted input at the boundary with Pydantic (or msgspec)"
+why = "Parse, don't validate: once data crosses the edge (HTTP, files, LLM output), it is a typed object or an error."
+check = "review"
+
+[[rule]]
+id = "DAT-03"
+level = "MUST"
+title = "No mutable default arguments or mutable class-level defaults"
+why = "`def f(x=[])` shares one list between calls. Use `None` or `field(default_factory=list)`."
+check = "ruff B006 RUF012"
+
+[[rule]]
+id = "DAT-04"
+level = "SHOULD"
+title = "Use StrEnum or Literal for closed sets of values, not bare strings"
+why = "Typos become type errors, and match statements can be checked for exhaustiveness."
+check = "review"
+
+[[rule]]
+id = "DAT-05"
+level = "SHOULD"
+title = "Pure core, effects at the edges"
+why = "Keep I/O (network, disk, clock, randomness) out of business logic and inject it. Pure functions are trivial to test and safe for agents to refactor."
+check = "review"
+
+[[rule]]
+id = "DAT-06"
+level = "SHOULD"
+title = "Declare the public API with __all__ and a leading underscore for internals"
+why = "Tells humans and agents what is safe to depend on and what can change freely."
+check = "review"
+
+[[rule]]
+id = "DAT-07"
+level = "MUST"
+title = "Use timezone-aware datetimes (UTC inside, local at the edges)"
+why = "Naive datetimes compare and serialize wrongly, and the bug appears months later."
+check = "ruff DTZ"
+
+[[rule]]
+id = "DAT-08"
+level = "SHOULD"
+title = "Use Decimal for money, never float"
+why = "0.1 + 0.2 != 0.3. Store integer minor units or Decimal with an explicit context."
+check = "review"
+
+# --------------------------------------------------------------------------
+# ERR: errors & logging
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "ERR-01"
+level = "MUST"
+title = "Never use bare except or silently swallow exceptions"
+why = "`except Exception: pass` turns bugs into wrong answers. Catch the narrowest type you can handle."
+check = "ruff E722 BLE001 S110 SIM105"
+
+[[rule]]
+id = "ERR-02"
+level = "MUST"
+title = "Chain exceptions: raise NewError(...) from err"
+why = "Keeps the root cause in the traceback, which is the first thing anyone (human or agent) needs while debugging."
+check = "ruff B904"
+
+[[rule]]
+id = "ERR-03"
+level = "SHOULD"
+title = "Define a small domain exception hierarchy per package"
+why = "One base (`InventoryError`) and a few specific subclasses. Callers can catch broadly or narrowly."
+check = "review"
+
+[[rule]]
+id = "ERR-04"
+level = "SHOULD"
+title = "Error messages say what happened, the bad value, and how to fix it"
+why = "`Unknown SKU 'AB-12': expected format 'ABC-123'` lets the next reader, or the next agent turn, fix it without searching."
+check = "review"
+
+[[rule]]
+id = "ERR-05"
+level = "MUST"
+title = "Use logging, not print, in library and service code"
+why = "Logs have levels, structure and routing. print goes nowhere useful in production."
+check = "ruff T201"
+
+[[rule]]
+id = "ERR-06"
+level = "MUST"
+title = "Log with lazy %-args or structured fields, never f-strings"
+why = "`log.info('saved %s', key)` defers formatting and keeps the message template groupable."
+check = "ruff G004 LOG"
+
+[[rule]]
+id = "ERR-07"
+level = "MUST"
+title = "Never log secrets, tokens or personal data"
+why = "Logs are copied to many systems and read by many people, and increasingly by agents."
+check = "review"
+
+[[rule]]
+id = "ERR-08"
+level = "SHOULD"
+title = "Use assert only for invariants, never for input validation"
+why = "Asserts disappear under `python -O`."
+check = "ruff S101 (outside tests)"
+
+# --------------------------------------------------------------------------
+# CON: async & concurrency
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "CON-01"
+level = "MUST"
+title = "Use asyncio.TaskGroup for concurrent tasks, never fire-and-forget create_task"
+why = "Structured concurrency: no orphaned tasks, and errors propagate as an ExceptionGroup."
+check = "ruff RUF006"
+
+[[rule]]
+id = "CON-02"
+level = "MUST"
+title = "Every network call has a timeout"
+why = "A missing timeout is a hang waiting to happen. Use `asyncio.timeout()` or the client's timeout setting."
+check = "ruff S113 ASYNC210"
+
+[[rule]]
+id = "CON-03"
+level = "MUST"
+title = "Never block the event loop"
+why = "No `time.sleep`, `requests` or sync file I/O inside `async def`. Use async libraries or `asyncio.to_thread`."
+check = "ruff ASYNC"
+
+[[rule]]
+id = "CON-04"
+level = "SHOULD"
+title = "Pick the concurrency model by workload"
+why = "I/O-bound: asyncio. CPU-bound: ProcessPoolExecutor, InterpreterPoolExecutor (3.14) or the free-threaded build. Blocking legacy code: threads."
+check = "review"
+
+[[rule]]
+id = "CON-05"
+level = "SHOULD"
+title = "Bound concurrency with a Semaphore"
+why = "`gather` over 10,000 URLs is a DoS attack on your own dependencies."
+check = "review"
+
+[[rule]]
+id = "CON-06"
+level = "SHOULD"
+title = "Use except* to handle ExceptionGroup from TaskGroup"
+why = "Handle each failure type that came out of concurrent work separately (PEP 654)."
+check = "review"
+
+# --------------------------------------------------------------------------
+# TST: testing
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "TST-01"
+level = "MUST"
+title = "Use pytest, with tests in tests/ mirroring the package layout"
+why = "Agents find tests by convention: src/pkg/service.py goes with tests/test_service.py."
+check = "review"
+
+[[rule]]
+id = "TST-02"
+level = "SHOULD"
+title = "Structure each test as Arrange / Act / Assert and name it test_<unit>_<behaviour>"
+why = "A failing test name should read as a bug report: `test_reserve_fails_when_stock_insufficient`."
+check = "review"
+
+[[rule]]
+id = "TST-03"
+level = "MUST"
+title = "Every bug fix and feature comes with a test that fails without it"
+why = "That is how you prove the change, and how agents prove they did not just make the error message go away."
+check = "review"
+
+[[rule]]
+id = "TST-04"
+level = "SHOULD"
+title = "Use parametrize for case tables and Hypothesis for properties"
+why = "Parametrized tables are easy to extend. Property tests find the edge cases neither you nor the model thought of."
+check = "ruff PT006 PT007"
+
+[[rule]]
+id = "TST-05"
+level = "MUST"
+title = "Tests are deterministic, isolated and offline"
+why = "No real network, clock or shared state. Inject time and randomness, and use tmp_path. Flaky tests train everyone, agents included, to ignore red."
+check = "pytest-randomly; review"
+
+[[rule]]
+id = "TST-06"
+level = "SHOULD"
+title = "Prefer fakes over mocks; mock only at process boundaries"
+why = "Tests that assert on mocks test the mock. A small in-memory fake that implements the Protocol is more honest."
+check = "review"
+
+[[rule]]
+id = "TST-07"
+level = "MUST"
+title = "Never weaken, skip or delete a test to make a change pass"
+why = "The most common failure of AI-written code. If a test is wrong, fix it in its own commit and say why."
+check = "review"
+
+[[rule]]
+id = "TST-08"
+level = "SHOULD"
+title = "Keep the unit suite fast (well under a minute)"
+why = "Fast feedback is what makes the edit, test, fix loop work, for people and for agents that run it dozens of times per task."
+check = "pytest --durations=10"
+
+[[rule]]
+id = "TST-09"
+level = "SHOULD"
+title = "Measure branch coverage and gate on a floor, not a vanity target"
+why = "Coverage finds untested code. It does not prove tested code is correct. 85-90% branch coverage is a healthy floor for most projects."
+check = "pytest --cov --cov-branch --cov-fail-under"
+
+# --------------------------------------------------------------------------
+# SEC: security & supply chain
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "SEC-01"
+level = "MUST"
+title = "No secrets in code, tests, logs or prompts; load them from the environment or a secret manager"
+why = "Repos, logs and agent transcripts all leak. Use pydantic-settings with SecretStr."
+check = "ruff S105 S106; gitleaks / detect-private-key"
+
+[[rule]]
+id = "SEC-02"
+level = "MUST"
+title = "Never eval, exec, pickle.load or yaml.load untrusted data, including LLM output"
+why = "Model output is untrusted input. Parse it as JSON into a schema; never execute it."
+check = "ruff S102 S301 S307 S506"
+
+[[rule]]
+id = "SEC-03"
+level = "MUST"
+title = "Never use shell=True with interpolated input; pass argument lists"
+why = "Command injection. `subprocess.run(['git', 'log', ref], check=True)`."
+check = "ruff S602 S604 S605"
+
+[[rule]]
+id = "SEC-04"
+level = "MUST"
+title = "Use parameterised SQL, never string formatting"
+why = "SQL injection. Let the driver bind values. Python 3.14 t-strings make safe query builders possible."
+check = "ruff S608"
+
+[[rule]]
+id = "SEC-05"
+level = "MUST"
+title = "Verify every new dependency exists, is maintained and is the one you meant"
+why = "LLMs invent plausible package names, and attackers register them ('slopsquatting'). Check PyPI, the repo and the download history before adding anything."
+check = "review"
+
+[[rule]]
+id = "SEC-06"
+level = "SHOULD"
+title = "Audit dependencies for known vulnerabilities in CI"
+why = "`uvx pip-audit` against the exported lockfile catches known CVEs before release."
+check = "pip-audit"
+
+[[rule]]
+id = "SEC-07"
+level = "SHOULD"
+title = "Use secrets for tokens and hashlib with modern algorithms"
+why = "`random` is predictable and MD5/SHA-1 are broken for security purposes."
+check = "ruff S311 S324"
+
+# --------------------------------------------------------------------------
+# PRF: performance
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "PRF-01"
+level = "MUST"
+title = "Measure before optimising"
+why = "Use a profiler (cProfile, the 3.15 sampling profiler, py-spy, Scalene) to find the hot path. Guesses are wrong most of the time."
+check = "review"
+
+[[rule]]
+id = "PRF-02"
+level = "SHOULD"
+title = "Pick the right data structure: set/dict for membership, deque for queues"
+why = "`x in list` inside a loop is the most common accidental O(n²)."
+check = "ruff PERF"
+
+[[rule]]
+id = "PRF-03"
+level = "SHOULD"
+title = "Stream large data with generators and itertools"
+why = "Constant memory. `itertools.batched` (3.12) for chunking."
+check = "review"
+
+[[rule]]
+id = "PRF-04"
+level = "MAY"
+title = "Cache pure functions with functools.cache or lru_cache"
+why = "Only pure functions with hashable arguments. Never on methods of objects that should be garbage-collected."
+check = "ruff B019"
+
+# --------------------------------------------------------------------------
+# AGT: agentic coding protocol (rules for AI coding agents)
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "AGT-01"
+level = "MUST"
+title = "Read before you write: follow the repo's existing conventions first"
+why = "Local consistency beats this guide. Read AGENTS.md, pyproject.toml and neighbouring code before editing."
+check = "review"
+
+[[rule]]
+id = "AGT-02"
+level = "MUST"
+title = "Run the verification loop before reporting done"
+why = "`ruff format`, `ruff check --fix`, the type checker, then `pytest`. Saying 'should work' is not verification."
+check = "ruff + type checker + pytest"
+
+[[rule]]
+id = "AGT-03"
+level = "MUST"
+title = "Do not invent APIs; check the installed version"
+why = "Read the installed source or `help()`, or run `uv pip show`, before calling an unfamiliar function. Training data lags releases."
+check = "type checker; review"
+
+[[rule]]
+id = "AGT-04"
+level = "MUST"
+title = "Do not add, upgrade or remove dependencies without approval"
+why = "Dependencies are a long-term cost and a supply-chain risk (see SEC-05). Prefer the standard library."
+check = "review (lockfile diff)"
+
+[[rule]]
+id = "AGT-05"
+level = "MUST"
+title = "Make the smallest diff that solves the task"
+why = "No drive-by reformatting, renames or refactors. Reviewers must be able to see the change."
+check = "review"
+
+[[rule]]
+id = "AGT-06"
+level = "MUST"
+title = "Silence nothing: no blanket noqa, type: ignore, skip or broad except added to get green"
+why = "Fix the cause. If suppression really is right, scope it to one code and write down why."
+check = "ruff PGH003 RUF100"
+
+[[rule]]
+id = "AGT-07"
+level = "MUST"
+title = "Report honestly: what changed, what was verified, what was not"
+why = "Name the commands you ran and their results. Flag assumptions, skipped checks and anything uncertain."
+check = "review"
+
+[[rule]]
+id = "AGT-08"
+level = "SHOULD"
+title = "Write code that is legible to the next agent"
+why = "Explicit types, no metaprogramming or monkeypatching, greppable names, one concept per module. Magic that saves you 3 lines costs every future reader context."
+check = "review"
+
+[[rule]]
+id = "AGT-09"
+level = "MUST"
+title = "Never run destructive or outward-facing commands without approval"
+why = "No force-push, dropping data, publishing packages or calling production APIs on your own initiative."
+check = "agent permissions / hooks"
+
+[[rule]]
+id = "AGT-10"
+level = "SHOULD"
+title = "Reproduce first: write the failing test, then fix"
+why = "A red test that turns green is the strongest evidence a fix works, and it keeps the fix from coming back."
+check = "review"
+
+# --------------------------------------------------------------------------
+# AIS: building AI systems in Python
+# --------------------------------------------------------------------------
+
+[[rule]]
+id = "AIS-01"
+level = "MUST"
+title = "Treat model output as untrusted input: parse into a schema, then validate"
+why = "Use structured outputs plus a Pydantic model. Reject and retry, or fail loudly; never index blindly into a dict."
+check = "review"
+
+[[rule]]
+id = "AIS-02"
+level = "MUST"
+title = "Tool functions are typed, documented, narrow and idempotent where possible"
+why = "The signature and docstring become the tool schema the model sees. Narrow tools are easier for a model to use correctly."
+check = "review"
+
+[[rule]]
+id = "AIS-03"
+level = "MUST"
+title = "Every model or tool call has a timeout, a retry budget and backoff with jitter"
+why = "Models and APIs fail transiently. Unbounded retries turn an outage into a bill."
+check = "review"
+
+[[rule]]
+id = "AIS-04"
+level = "MUST"
+title = "Gate side effects behind explicit permission and least privilege"
+why = "Read tools freely; write, spend or delete only with confirmation, scoped credentials and an audit log."
+check = "review"
+
+[[rule]]
+id = "AIS-05"
+level = "SHOULD"
+title = "Keep prompts in versioned files or templates, not scattered string literals"
+why = "Prompts are code: review them, diff them and test them. Template strings (PEP 750) let you escape interpolated data."
+check = "review"
+
+[[rule]]
+id = "AIS-06"
+level = "SHOULD"
+title = "Evaluate with tests: golden sets, assertions and scored evals in CI"
+why = "Changing a model or prompt is a behavioural change, so it needs regression tests like any other."
+check = "pytest"
+
+[[rule]]
+id = "AIS-07"
+level = "SHOULD"
+title = "Trace every run: inputs, tool calls, tokens, latency and cost"
+why = "Agent failures are path-dependent. Without traces (OpenTelemetry GenAI conventions) you cannot debug them."
+check = "review"
+
+[[rule]]
+id = "AIS-08"
+level = "MUST"
+title = "Isolate code execution from model output in a sandbox"
+why = "Container, VM or WASM, with no ambient credentials, a network allow-list and resource limits."
+check = "review"
