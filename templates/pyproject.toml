@@ -1,0 +1,92 @@
+# Drop-in pyproject.toml for a new Python project.
+# Replace "my_package" / "my-package" and the metadata, then run: uv sync
+# Rules referenced: ENV-01..ENV-08, TYP-01, DOC-01, TST-09.
+
+[project]
+name = "my-package"
+version = "0.1.0"
+description = "One sentence on what this package does."
+readme = "README.md"
+requires-python = ">=3.12"          # libraries: oldest non-EOL you support; apps: what you deploy
+license = "MIT"                      # PEP 639 SPDX expression
+license-files = ["LICENSE"]
+authors = [{ name = "Your Name" }]
+classifiers = ["Typing :: Typed"]
+dependencies = []                    # runtime deps only; add with `uv add <pkg>`
+
+[project.scripts]
+my-package = "my_package.cli:main"
+
+[dependency-groups]                  # PEP 735: never shipped to users
+dev = [
+    "hypothesis>=6.100",
+    "mypy>=1.18",
+    "pre-commit>=4.0",
+    "pytest>=8.4",
+    "pytest-cov>=6.0",
+    "pytest-randomly>=3.16",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.9"]         # `uv init` writes the current bound; keep it
+build-backend = "uv_build"
+
+# ======================================================================= ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"             # keep in step with requires-python
+extend-exclude = ["migrations"]
+
+[tool.ruff.format]
+docstring-code-format = true
+
+[tool.ruff.lint]
+# Start from everything, then opt out deliberately. Each ignore has a reason.
+select = ["ALL"]
+ignore = [
+    "COM812",   # trailing commas: the formatter owns this
+    "D203",     # one-blank-line-before-class: conflicts with D211
+    "D213",     # multi-line-summary-second-line: conflicts with D212
+    "CPY001",   # copyright headers: not required
+    "FIX002",   # TODOs are allowed if they carry an issue link (TD003 still on)
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = [
+    "S101",     # assert is how pytest works
+    "D",        # test names are the documentation
+    "PLR2004",  # magic values are fine in expectations
+    "INP001",   # tests/ is not a package
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+# ======================================================================= mypy
+# Alternatives: pyright/basedpyright (`typeCheckingMode = "strict"`), or
+# ty / pyrefly for very fast feedback. Pick ONE as the CI gate.
+[tool.mypy]
+strict = true
+warn_unreachable = true
+enable_error_code = ["ignore-without-code", "redundant-expr", "truthy-bool", "deprecated"]
+
+# ===================================================================== pytest
+[tool.pytest.ini_options]
+addopts = ["--strict-markers", "--strict-config", "--doctest-modules", "-ra"]
+testpaths = ["tests", "src"]
+xfail_strict = true
+filterwarnings = ["error"]           # a new DeprecationWarning fails the build
+
+[tool.coverage.run]
+branch = true
+source = ["my_package"]
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
+skip_covered = true
+exclude_also = ["if TYPE_CHECKING:", "assert_never\\(", "\\.\\.\\.$"]

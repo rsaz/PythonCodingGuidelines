@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python coding guidelines</title>
+<meta name="claude:search" content="An interactive reference of Python coding guidelines written for both human developers and AI coding agents. Search and filter 95 rules by area and MUST/SHOULD/MAY level, see the agent verification loop, the modern uv and Ruff toolchain, Python 3.10 to 3.15 features, and copy a ready AGENTS.md. Similar to a style guide, linter rule catalogue or PEP 8 companion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0c151f);--ink:light-dark(#121a24,#e7edf4);--mute:light-dark(#566270,#9babbb);
+--line:light-dark(#dfe5ec,#223446);--panel:light-dark(#f3f6f9,#122030);
+--blue:#3776ab;--band:light-dark(#3776ab,#14304d);--deep:light-dark(#2b5b8a,#0f243a);--yel:#ffd43b;
+--red:light-dark(#c2362b,#ff7b6e);--ok:light-dark(#1f7a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:8px}
+h3{font-size:18px;font-weight:700}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{overflow-wrap:anywhere;font-size:.92em}
+pre,.scroll{overflow-x:auto}.scroll a{flex:none}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+
+/* hero */
+header.band{background:var(--band);color:#fff;padding-bottom:clamp(28px,4vw,56px)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#dce8f4;font-size:17px}
+.hero .kicker{color:var(--yel);font-weight:600;margin-bottom:14px}
+.figs{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.25)}
+.figs div{display:grid}
+.figs b{font:700 32px/1 "Space Grotesk",sans-serif;color:#fff}
+.figs span{font-size:13px;color:#cfe0f0}
+#loop{width:100%;height:auto;display:block}
+#loop text{font-family:"Space Grotesk",Inter,sans-serif}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:6px max(5vw,16px)}
+nav a{padding:10px 12px;text-decoration:none;font-weight:600;font-size:15px;border-radius:8px;white-space:nowrap}
+nav a:hover{background:var(--panel)}
+@media(max-width:900px){nav{position:static}}
+
+/* explorer */
+.tools{display:grid;gap:12px;margin:20px 0 16px}
+#q{width:100%;min-height:48px;padding:10px 14px;font-size:16px;border:2px solid var(--line);border-radius:10px;background:var(--bg)}
+#q:focus{border-color:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border:1px solid var(--line);background:var(--bg);border-radius:999px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.count{color:var(--mute);font-size:14px;margin:4px 0 14px}
+#rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.rule{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.rule .top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rid{font:600 14px "JetBrains Mono",monospace;color:var(--mute)}
+.lv{font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px}
+.lv.MUST{background:var(--blue);color:#fff}
+.lv.SHOULD{border:1.5px solid var(--blue);color:var(--blue)}
+:root[data-theme=dark] .lv.SHOULD{color:#8fbbe6;border-color:#8fbbe6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .lv.SHOULD{color:#8fbbe6;border-color:#8fbbe6}}
+.lv.MAY{border:1.5px dashed var(--mute);color:var(--mute)}
+.rule p{margin:0;font-size:15px;color:var(--mute)}
+.rule .chk{margin-top:auto;font-size:13px;padding-top:8px;border-top:1px solid var(--line)}
+.rule .chk code{color:var(--ink)}
+.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;color:var(--mute)}
+
+/* steps */
+.alt{background:var(--panel)}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;counter-reset:s}
+.step{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.step h3::before{counter-increment:s;content:counter(s);display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:50%;background:var(--yel);color:#121a24;font-size:15px}
+.step p{font-size:15px;color:var(--mute);margin:0}
+.cmd{display:flex;align-items:center;gap:8px;background:var(--deep);color:#fff;border-radius:8px;padding:6px 6px 6px 12px;margin-top:auto}
+.cmd code{flex:1;font-size:13px}
+.copy{min-height:36px;min-width:64px;padding:6px 10px;border:0;border-radius:6px;background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:600}
+.copy:hover{background:rgba(255,255,255,.28)}
+@media(max-width:900px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.steps{grid-template-columns:minmax(0,1fr)}}
+
+/* toolchain */
+table{width:100%;border-collapse:collapse;margin-top:16px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mute);font-weight:600}
+td b{font-family:"JetBrains Mono",monospace;font-weight:600;color:var(--blue)}
+:root[data-theme=dark] td b{color:#8fbbe6}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) td b{color:#8fbbe6}}
+td s{color:var(--mute)}
+
+/* versions */
+.vers{display:grid;gap:10px;margin-top:20px}
+.ver{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.ver .n{font:700 30px/1 "Space Grotesk",sans-serif}
+.ver .st{display:inline-block;font-size:13px;font-weight:700;padding:2px 8px;border-radius:6px;margin-bottom:6px}
+.st.eol{background:var(--line);color:var(--mute)}
+.st.sec{border:1.5px solid var(--mute);color:var(--mute)}
+.st.bug{background:var(--blue);color:#fff}
+.st.new{background:var(--yel);color:#121a24}
+.ver ul{margin:0;padding-left:18px;columns:2 260px;column-gap:28px}
+.ver li{font-size:15px;break-inside:avoid;margin-bottom:4px}
+
+/* review */
+.smells{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:0 28px;margin-top:16px}
+.smell{padding:14px 0;border-bottom:1px solid var(--line)}
+.smell b{display:block;margin-bottom:2px}
+.smell span{color:var(--mute);font-size:15px}
+
+/* agents.md */
+.agent{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+.code{border-radius:12px;background:var(--deep);color:#e8f0f8;overflow:hidden}
+.code .bar{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;border-bottom:1px solid rgba(255,255,255,.12);font-size:14px}
+.code pre{margin:0;padding:16px;max-height:520px;font-size:13px;line-height:1.55}
+@media(max-width:860px){.agent{grid-template-columns:minmax(0,1fr)}}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.links a{min-height:44px;display:inline-flex;align-items:center;padding:8px 14px;border-radius:8px;border:1px solid var(--line);text-decoration:none;font-weight:600;font-size:15px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <div class="kicker">Python 3.12+ · updated December 2026</div>
+   <h1>Python coding guidelines for humans and agents</h1>
+   <p style="margin-top:16px">One set of rules that people can read and AI coding agents can follow. Every rule has a stable ID, a MUST, SHOULD or MAY level, and the tool that enforces it, so review comments can say "violates ERR-02" and CI can prove it.</p>
+   <div class="figs" id="figs"></div>
+  </div>
+  <svg id="loop" viewBox="0 0 520 390" role="img" aria-labelledby="loopt">
+   <title id="loopt">The agent loop: read, plan, change, then verify through four gates (ruff format, ruff check, mypy, pytest). A red gate loops back to change; when all are green, report.</title>
+   <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker>
+    <marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ff9a8f"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8ff0bd"/></marker>
+   </defs>
+   <g fill="none" stroke-width="2.5">
+    <path d="M118 62H150" stroke="#fff" marker-end="url(#ah)"/>
+    <path d="M268 62H300" stroke="#fff" marker-end="url(#ah)"/>
+    <path d="M402 90V128" stroke="#fff" marker-end="url(#ah)"/>
+    <path d="M316 270C250 270 262 120 336 92" stroke="#ff9a8f" stroke-dasharray="7 6" marker-end="url(#ahr)"/>
+    <path d="M330 342H196" stroke="#8ff0bd" marker-end="url(#ahg)"/>
+   </g>
+   <g font-size="21" font-weight="700" text-anchor="middle">
+    <rect x="8" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/>
+    <text x="63" y="69" fill="#fff">Read</text>
+    <rect x="158" y="34" width="110" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#fff" stroke-width="1.5"/>
+    <text x="213" y="69" fill="#fff">Plan</text>
+    <rect x="308" y="34" width="190" height="56" rx="12" fill="#ffd43b"/>
+    <text x="403" y="69" fill="#121a24">Change + test</text>
+    <rect x="66" y="314" width="130" height="56" rx="12" fill="rgba(255,255,255,.14)" stroke="#8ff0bd" stroke-width="1.5"/>
+    <text x="131" y="349" fill="#fff">Report</text>
+   </g>
+   <g font-size="17" font-weight="600" fill="#fff">
+    <text x="8" y="20">read AGENTS.md, then neighbours</text>
+    <text x="262" y="204" fill="#ffb3aa" font-size="16" text-anchor="end">red: fix and rerun</text>
+    <text x="8" y="300" fill="#b8f5d4" font-size="16">all green: say what ran</text>
+   </g>
+   <g id="gates" font-size="17" font-weight="600"></g>
+   <circle r="9" fill="#ffd43b" stroke="#14304d" stroke-width="2" id="dot">
+    <animateMotion dur="7s" repeatCount="indefinite" rotate="0" path="M63 62H403V112H352V342H131"/>
+   </circle>
+  </svg>
+ </div>
+</header>
+
+<nav aria-label="Sections"><div class="scroll">
+ <a href="#explorer">Rules</a><a href="#done">Definition of done</a><a href="#toolchain">Toolchain</a><a href="#versions">Python versions</a><a href="#review">Reviewing AI code</a><a href="#agents">AGENTS.md</a>
+</div></nav>
+
+<main>
+<section class="band" id="explorer">
+ <div class="wrap">
+  <h2>Find a rule</h2>
+  <p class="lede">Search by ID, keyword or Ruff code, such as <code>B904</code>, <code>Protocol</code> or <code>timeout</code>.</p>
+  <div class="tools">
+   <input id="q" type="search" placeholder="Search rules" aria-label="Search rules" autocomplete="off">
+   <div class="chips" id="levels" role="group" aria-label="Level"></div>
+   <div class="chips" id="areas" role="group" aria-label="Area"></div>
+  </div>
+  <div class="count" id="count" aria-live="polite"></div>
+  <div id="rules"></div>
+ </div>
+</section>
+
+<section class="band alt" id="done">
+ <div class="wrap">
+  <h2>Nothing is done until four gates pass</h2>
+  <p class="lede">Run them in this order after every change, whoever made it. Then report the commands and their results. "Should work" is not a result.</p>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<section class="band" id="toolchain">
+ <div class="wrap">
+  <h2>One fast toolchain replaces eight slow ones</h2>
+  <p class="lede">Speed is a feature: agents run the lint, type and test loop dozens of times per task.</p>
+  <table class="stack"><thead><tr><th>Job</th><th>Use</th><th>Replaces</th></tr></thead><tbody id="tools"></tbody></table>
+ </div>
+</section>
+
+<section class="band alt" id="versions">
+ <div class="wrap">
+  <h2>Write the Python your requires-python allows</h2>
+  <p class="lede">Agents: use every feature up to the declared minimum version, and nothing newer. Support status as of December 2026.</p>
+  <div class="vers" id="vers"></div>
+ </div>
+</section>
+
+<section class="band" id="review">
+ <div class="wrap">
+  <h2>How AI-written Python goes wrong</h2>
+  <p class="lede">Check for these on top of a normal review. Read the test diff first.</p>
+  <div class="smells" id="smells"></div>
+ </div>
+</section>
+
+<section class="band alt" id="agents">
+ <div class="wrap agent">
+  <div>
+   <h2>Give your agents the rules</h2>
+   <p class="lede">Copy this into <code>AGENTS.md</code> at your repo root and fill in the project map. Claude Code reads <code>CLAUDE.md</code>; put <code>@AGENTS.md</code> in it so both point to one file.</p>
+   <p>Keep it under 150 lines, runnable and specific. Agents load it on every task, so padding dilutes the rules that matter.</p>
+   <div class="links">
+    <a href="https://github.com/rsaz/PythonCodingGuidelines">Full guide on GitHub</a>
+    <a href="https://github.com/rsaz/PythonCodingGuidelines/blob/main/rules.toml">rules.toml</a>
+    <a href="https://github.com/rsaz/PythonCodingGuidelines/tree/main/templates">Templates</a>
+   </div>
+  </div>
+  <div class="code">
+   <div class="bar"><span class="mono">AGENTS.md</span><button class="copy" id="copyAgents" type="button">Copy</button></div>
+   <pre id="agentsmd"></pre>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap">Python Coding Guidelines · MIT licence · Rules are generated from <code>rules.toml</code> by <code>scripts/build.py</code>.</div></footer>
+
+<script type="application/json" id="data-rules">{
+ "areas": [
+  {
+   "id": "ENV",
+   "name": "Project & tooling",
+   "doc": "docs/01-project-and-tooling.md"
+  },
+  {
+   "id": "STY",
+   "name": "Style & naming",
+   "doc": "docs/02-style-and-naming.md"
+  },
+  {
+   "id": "TYP",
+   "name": "Type hints",
+   "doc": "docs/03-type-hints.md"
+  },
+  {
+   "id": "DOC",
+   "name": "Docstrings & comments",
+   "doc": "docs/04-docstrings-and-comments.md"
+  },
+  {
+   "id": "DAT",
+   "name": "Data modelling & API design",
+   "doc": "docs/05-data-and-api-design.md"
+  },
+  {
+   "id": "ERR",
+   "name": "Errors & logging",
+   "doc": "docs/06-errors-and-logging.md"
+  },
+  {
+   "id": "CON",
+   "name": "Async & concurrency",
+   "doc": "docs/07-async-and-concurrency.md"
+  },
+  {
+   "id": "TST",
+   "name": "Testing",
+   "doc": "docs/08-testing.md"
+  },
+  {
+   "id": "SEC",
+   "name": "Security & supply chain",
+   "doc": "docs/09-security.md"
+  },
+  {
+   "id": "PRF",
+   "name": "Performance",
+   "doc": "docs/10-performance.md"
+  },
+  {
+   "id": "AGT",
+   "name": "Agentic coding protocol",
+   "doc": "docs/12-agentic-coding.md"
+  },
+  {
+   "id": "AIS",
+   "name": "Building AI systems in Python",
+   "doc": "docs/13-building-ai-systems.md"
+  }
+ ],
+ "rules": [
+  {
+   "id": "ENV-01",
+   "level": "MUST",
+   "title": "Declare the project in pyproject.toml",
+   "why": "One standard file (PEP 621) that every tool and agent knows how to read. setup.py, setup.cfg and requirements.txt as the source of truth are legacy.",
+   "check": "review"
+  },
+  {
+   "id": "ENV-02",
+   "level": "MUST",
+   "title": "Pin the interpreter with requires-python and .python-version",
+   "why": "Agents pick syntax from the declared version. Without it they guess, and guess either too old (verbose) or too new (crashes).",
+   "check": "uv"
+  },
+  {
+   "id": "ENV-03",
+   "level": "MUST",
+   "title": "Commit a lockfile (uv.lock or pylock.toml)",
+   "why": "Reproducible installs for humans, CI and agents. The same commit must resolve to the same packages everywhere.",
+   "check": "uv lock --check"
+  },
+  {
+   "id": "ENV-04",
+   "level": "SHOULD",
+   "title": "Use uv to manage Python, environments and dependencies",
+   "why": "One fast tool replaces pyenv, venv, pip, pip-tools and pipx. `uv run` makes every command reproducible without activating anything.",
+   "check": "review"
+  },
+  {
+   "id": "ENV-05",
+   "level": "SHOULD",
+   "title": "Use the src/ layout",
+   "why": "Tests run against the installed package, not the working directory, which catches packaging bugs and import accidents.",
+   "check": "review"
+  },
+  {
+   "id": "ENV-06",
+   "level": "MUST",
+   "title": "Put dev tools in [dependency-groups], not in runtime dependencies",
+   "why": "PEP 735 groups keep pytest, ruff and type checkers out of what your users install.",
+   "check": "review"
+  },
+  {
+   "id": "ENV-07",
+   "level": "MUST",
+   "title": "Format and lint with Ruff",
+   "why": "Ruff replaces black, isort, flake8, pyupgrade, pydocstyle and bandit-lite in one tool that runs in milliseconds, which matters when an agent runs it after every edit.",
+   "check": "ruff format --check; ruff check"
+  },
+  {
+   "id": "ENV-08",
+   "level": "MUST",
+   "title": "Type-check in strict mode in CI",
+   "why": "Types are the cheapest test suite there is, and the clearest contract you can hand an agent.",
+   "check": "mypy --strict | pyright | ty"
+  },
+  {
+   "id": "ENV-09",
+   "level": "SHOULD",
+   "title": "Run the same checks in pre-commit and CI",
+   "why": "A check that only runs in CI is found late. A check that only runs locally is skipped. Run it in both places.",
+   "check": "pre-commit"
+  },
+  {
+   "id": "ENV-10",
+   "level": "SHOULD",
+   "title": "Ship an AGENTS.md at the repo root",
+   "why": "It is where coding agents look for commands, conventions and boundaries. Keep it short, specific and runnable.",
+   "check": "review"
+  },
+  {
+   "id": "STY-01",
+   "level": "MUST",
+   "title": "snake_case for variables, functions, methods, modules and packages",
+   "why": "PEP 8. Collection variables included: `user_ids`, never `userIds` or `myList`.",
+   "check": "ruff N802 N803 N806 N815 N816"
+  },
+  {
+   "id": "STY-02",
+   "level": "MUST",
+   "title": "PascalCase for classes, type aliases, type variables and Protocols",
+   "why": "PEP 8. No `I` prefix for interfaces: use `Repository(Protocol)`, not `IRepository`.",
+   "check": "ruff N801"
+  },
+  {
+   "id": "STY-03",
+   "level": "MUST",
+   "title": "UPPER_SNAKE_CASE for module-level constants, annotated with Final",
+   "why": "`MAX_RETRIES: Final = 3` signals intent to readers and lets the type checker reject reassignment.",
+   "check": "type checker (Final)"
+  },
+  {
+   "id": "STY-04",
+   "level": "SHOULD",
+   "title": "Names say what, not how: user_by_id, not dict_of_users",
+   "why": "Avoid encoding the type in the name (the annotation already says it). Avoid abbreviations an outsider would not guess.",
+   "check": "review"
+  },
+  {
+   "id": "STY-05",
+   "level": "MUST",
+   "title": "Never shadow builtins (id, type, list, input, filter, hash)",
+   "why": "Shadowing creates bugs at a distance that humans and agents both miss.",
+   "check": "ruff A001 A002"
+  },
+  {
+   "id": "STY-06",
+   "level": "MUST",
+   "title": "Absolute imports, sorted, one per line, no wildcard imports",
+   "why": "Greppable, deterministic and merge-friendly. `from x import *` hides where names come from.",
+   "check": "ruff I F403 TID252"
+  },
+  {
+   "id": "STY-07",
+   "level": "SHOULD",
+   "title": "Prefer pathlib, f-strings, comprehensions and match over their legacy forms",
+   "why": "Modern idioms are shorter and harder to get wrong. Let pyupgrade-style rules rewrite old code.",
+   "check": "ruff UP PTH C4 FURB SIM"
+  },
+  {
+   "id": "STY-08",
+   "level": "SHOULD",
+   "title": "Keep functions short, with low complexity and at most ~5 parameters",
+   "why": "Small units fit in one screen and in one context window, and they can be tested in isolation.",
+   "check": "ruff C901 PLR0913 PLR0912"
+  },
+  {
+   "id": "STY-09",
+   "level": "SHOULD",
+   "title": "Make boolean and optional parameters keyword-only",
+   "why": "`send(msg, retry=True)` reads better than `send(msg, True)`. Use `*` in the signature.",
+   "check": "ruff FBT001 FBT002"
+  },
+  {
+   "id": "STY-10",
+   "level": "MUST",
+   "title": "Leave no dead code: no commented-out code, unused imports, variables or arguments",
+   "why": "Dead code misleads readers, and agents happily 'fix' it back to life.",
+   "check": "ruff ERA001 F401 F841 ARG"
+  },
+  {
+   "id": "TYP-01",
+   "level": "MUST",
+   "title": "Annotate every public function, method and class attribute",
+   "why": "Signatures are the contract. Locals may be inferred.",
+   "check": "ruff ANN; mypy --strict"
+  },
+  {
+   "id": "TYP-02",
+   "level": "MUST",
+   "title": "Use builtin generics and the | union: list[int], dict[str, X], X | None",
+   "why": "typing.List, Dict, Optional and Union are deprecated aliases (PEP 585, PEP 604).",
+   "check": "ruff UP006 UP007 UP045"
+  },
+  {
+   "id": "TYP-03",
+   "level": "SHOULD",
+   "title": "Use PEP 695 syntax for generics and aliases (Python 3.12+)",
+   "why": "`def first[T](xs: Sequence[T]) -> T` and `type Json = ...` replace TypeVar boilerplate.",
+   "check": "ruff UP040 UP046 UP047"
+  },
+  {
+   "id": "TYP-04",
+   "level": "SHOULD",
+   "title": "Accept abstract types, return concrete types",
+   "why": "Parameters take `Iterable`, `Sequence` or `Mapping` from collections.abc; return values are `list` or `dict`. Callers get flexibility and precision.",
+   "check": "review"
+  },
+  {
+   "id": "TYP-05",
+   "level": "MUST",
+   "title": "Avoid Any; use object, a Protocol, a TypeVar or a TypedDict",
+   "why": "Any switches the checker off silently, and the gap spreads through everything that touches it.",
+   "check": "ruff ANN401"
+  },
+  {
+   "id": "TYP-06",
+   "level": "MUST",
+   "title": "Every type: ignore names an error code and a reason",
+   "why": "`# type: ignore[arg-type]  # lib stub is wrong, see #123`. A blanket ignore hides future errors too.",
+   "check": "ruff PGH003; mypy warn_unused_ignores"
+  },
+  {
+   "id": "TYP-07",
+   "level": "SHOULD",
+   "title": "Use Protocol for interfaces, not ABC inheritance",
+   "why": "Structural typing: anything with the right shape fits, including test fakes, with no inheritance coupling.",
+   "check": "review"
+  },
+  {
+   "id": "TYP-08",
+   "level": "SHOULD",
+   "title": "Mark overrides with @override, constants with Final, closed choices with Literal or Enum",
+   "why": "They encode intent the checker can verify (PEP 698, PEP 591, PEP 586).",
+   "check": "mypy/pyright"
+  },
+  {
+   "id": "TYP-09",
+   "level": "SHOULD",
+   "title": "Narrow with TypeIs, assert_never and match instead of cast",
+   "why": "`cast` is an unchecked lie. Narrowing is proven by the checker, and `assert_never` makes non-exhaustive matches a type error.",
+   "check": "review"
+  },
+  {
+   "id": "TYP-10",
+   "level": "SHOULD",
+   "title": "Ship py.typed in libraries",
+   "why": "PEP 561: without it, downstream checkers (and agents reading inferred types) treat your package as untyped.",
+   "check": "review"
+  },
+  {
+   "id": "DOC-01",
+   "level": "MUST",
+   "title": "Public modules, classes and functions have a Google-style docstring",
+   "why": "The docstring is the contract an agent reads before calling your code. Use Args, Returns, Raises and Example sections.",
+   "check": "ruff D (convention = google)"
+  },
+  {
+   "id": "DOC-02",
+   "level": "MUST",
+   "title": "Do not repeat types in docstrings",
+   "why": "The annotation is the source of truth. `Args: a: First addend.`, not `a (int): ...`. Duplicates drift.",
+   "check": "review"
+  },
+  {
+   "id": "DOC-03",
+   "level": "SHOULD",
+   "title": "Document Raises: every exception a caller is expected to handle",
+   "why": "Exceptions are part of the API, and Python has no checked exceptions to tell you.",
+   "check": "ruff DOC501 (preview)"
+  },
+  {
+   "id": "DOC-04",
+   "level": "SHOULD",
+   "title": "Comments explain why, never what",
+   "why": "Code says what. A comment earns its place with intent, constraints, links to issues or surprising decisions.",
+   "check": "review"
+  },
+  {
+   "id": "DOC-05",
+   "level": "SHOULD",
+   "title": "Give examples as doctests where they are short and deterministic",
+   "why": "Examples that run cannot rot. Run them with `pytest --doctest-modules`.",
+   "check": "pytest --doctest-modules"
+  },
+  {
+   "id": "DAT-01",
+   "level": "SHOULD",
+   "title": "Model internal data with @dataclass(frozen=True, slots=True, kw_only=True)",
+   "why": "Immutable, memory-lean and explicit at the call site. Reach for a plain class only when you need behaviour that dataclasses cannot give.",
+   "check": "review"
+  },
+  {
+   "id": "DAT-02",
+   "level": "MUST",
+   "title": "Validate untrusted input at the boundary with Pydantic (or msgspec)",
+   "why": "Parse, don't validate: once data crosses the edge (HTTP, files, LLM output), it is a typed object or an error.",
+   "check": "review"
+  },
+  {
+   "id": "DAT-03",
+   "level": "MUST",
+   "title": "No mutable default arguments or mutable class-level defaults",
+   "why": "`def f(x=[])` shares one list between calls. Use `None` or `field(default_factory=list)`.",
+   "check": "ruff B006 RUF012"
+  },
+  {
+   "id": "DAT-04",
+   "level": "SHOULD",
+   "title": "Use StrEnum or Literal for closed sets of values, not bare strings",
+   "why": "Typos become type errors, and match statements can be checked for exhaustiveness.",
+   "check": "review"
+  },
+  {
+   "id": "DAT-05",
+   "level": "SHOULD",
+   "title": "Pure core, effects at the edges",
+   "why": "Keep I/O (network, disk, clock, randomness) out of business logic and inject it. Pure functions are trivial to test and safe for agents to refactor.",
+   "check": "review"
+  },
+  {
+   "id": "DAT-06",
+   "level": "SHOULD",
+   "title": "Declare the public API with __all__ and a leading underscore for internals",
+   "why": "Tells humans and agents what is safe to depend on and what can change freely.",
+   "check": "review"
+  },
+  {
+   "id": "DAT-07",
+   "level": "MUST",
+   "title": "Use timezone-aware datetimes (UTC inside, local at the edges)",
+   "why": "Naive datetimes compare and serialize wrongly, and the bug appears months later.",
+   "check": "ruff DTZ"
+  },
+  {
+   "id": "DAT-08",
+   "level": "SHOULD",
+   "title": "Use Decimal for money, never float",
+   "why": "0.1 + 0.2 != 0.3. Store integer minor units or Decimal with an explicit context.",
+   "check": "review"
+  },
+  {
+   "id": "ERR-01",
+   "level": "MUST",
+   "title": "Never use bare except or silently swallow exceptions",
+   "why": "`except Exception: pass` turns bugs into wrong answers. Catch the narrowest type you can handle.",
+   "check": "ruff E722 BLE001 S110 SIM105"
+  },
+  {
+   "id": "ERR-02",
+   "level": "MUST",
+   "title": "Chain exceptions: raise NewError(...) from err",
+   "why": "Keeps the root cause in the traceback, which is the first thing anyone (human or agent) needs while debugging.",
+   "check": "ruff B904"
+  },
+  {
+   "id": "ERR-03",
+   "level": "SHOULD",
+   "title": "Define a small domain exception hierarchy per package",
+   "why": "One base (`InventoryError`) and a few specific subclasses. Callers can catch broadly or narrowly.",
+   "check": "review"
+  },
+  {
+   "id": "ERR-04",
+   "level": "SHOULD",
+   "title": "Error messages say what happened, the bad value, and how to fix it",
+   "why": "`Unknown SKU 'AB-12': expected format 'ABC-123'` lets the next reader, or the next agent turn, fix it without searching.",
+   "check": "review"
+  },
+  {
+   "id": "ERR-05",
+   "level": "MUST",
+   "title": "Use logging, not print, in library and service code",
+   "why": "Logs have levels, structure and routing. print goes nowhere useful in production.",
+   "check": "ruff T201"
+  },
+  {
+   "id": "ERR-06",
+   "level": "MUST",
+   "title": "Log with lazy %-args or structured fields, never f-strings",
+   "why": "`log.info('saved %s', key)` defers formatting and keeps the message template groupable.",
+   "check": "ruff G004 LOG"
+  },
+  {
+   "id": "ERR-07",
+   "level": "MUST",
+   "title": "Never log secrets, tokens or personal data",
+   "why": "Logs are copied to many systems and read by many people, and increasingly by agents.",
+   "check": "review"
+  },
+  {
+   "id": "ERR-08",
+   "level": "SHOULD",
+   "title": "Use assert only for invariants, never for input validation",
+   "why": "Asserts disappear under `python -O`.",
+   "check": "ruff S101 (outside tests)"
+  },
+  {
+   "id": "CON-01",
+   "level": "MUST",
+   "title": "Use asyncio.TaskGroup for concurrent tasks, never fire-and-forget create_task",
+   "why": "Structured concurrency: no orphaned tasks, and errors propagate as an ExceptionGroup.",
+   "check": "ruff RUF006"
+  },
+  {
+   "id": "CON-02",
+   "level": "MUST",
+   "title": "Every network call has a timeout",
+   "why": "A missing timeout is a hang waiting to happen. Use `asyncio.timeout()` or the client's timeout setting.",
+   "check": "ruff S113 ASYNC210"
+  },
+  {
+   "id": "CON-03",
+   "level": "MUST",
+   "title": "Never block the event loop",
+   "why": "No `time.sleep`, `requests` or sync file I/O inside `async def`. Use async libraries or `asyncio.to_thread`.",
+   "check": "ruff ASYNC"
+  },
+  {
+   "id": "CON-04",
+   "level": "SHOULD",
+   "title": "Pick the concurrency model by workload",
+   "why": "I/O-bound: asyncio. CPU-bound: ProcessPoolExecutor, InterpreterPoolExecutor (3.14) or the free-threaded build. Blocking legacy code: threads.",
+   "check": "review"
+  },
+  {
+   "id": "CON-05",
+   "level": "SHOULD",
+   "title": "Bound concurrency with a Semaphore",
+   "why": "`gather` over 10,000 URLs is a DoS attack on your own dependencies.",
+   "check": "review"
+  },
+  {
+   "id": "CON-06",
+   "level": "SHOULD",
+   "title": "Use except* to handle ExceptionGroup from TaskGroup",
+   "why": "Handle each failure type that came out of concurrent work separately (PEP 654).",
+   "check": "review"
+  },
+  {
+   "id": "TST-01",
+   "level": "MUST",
+   "title": "Use pytest, with tests in tests/ mirroring the package layout",
+   "why": "Agents find tests by convention: src/pkg/service.py goes with tests/test_service.py.",
+   "check": "review"
+  },
+  {
+   "id": "TST-02",
+   "level": "SHOULD",
+   "title": "Structure each test as Arrange / Act / Assert and name it test_<unit>_<behaviour>",
+   "why": "A failing test name should read as a bug report: `test_reserve_fails_when_stock_insufficient`.",
+   "check": "review"
+  },
+  {
+   "id": "TST-03",
+   "level": "MUST",
+   "title": "Every bug fix and feature comes with a test that fails without it",
+   "why": "That is how you prove the change, and how agents prove they did not just make the error message go away.",
+   "check": "review"
+  },
+  {
+   "id": "TST-04",
+   "level": "SHOULD",
+   "title": "Use parametrize for case tables and Hypothesis for properties",
+   "why": "Parametrized tables are easy to extend. Property tests find the edge cases neither you nor the model thought of.",
+   "check": "ruff PT006 PT007"
+  },
+  {
+   "id": "TST-05",
+   "level": "MUST",
+   "title": "Tests are deterministic, isolated and offline",
+   "why": "No real network, clock or shared state. Inject time and randomness, and use tmp_path. Flaky tests train everyone, agents included, to ignore red.",
+   "check": "pytest-randomly; review"
+  },
+  {
+   "id": "TST-06",
+   "level": "SHOULD",
+   "title": "Prefer fakes over mocks; mock only at process boundaries",
+   "why": "Tests that assert on mocks test the mock. A small in-memory fake that implements the Protocol is more honest.",
+   "check": "review"
+  },
+  {
+   "id": "TST-07",
+   "level": "MUST",
+   "title": "Never weaken, skip or delete a test to make a change pass",
+   "why": "The most common failure of AI-written code. If a test is wrong, fix it in its own commit and say why.",
+   "check": "review"
+  },
+  {
+   "id": "TST-08",
+   "level": "SHOULD",
+   "title": "Keep the unit suite fast (well under a minute)",
+   "why": "Fast feedback is what makes the edit, test, fix loop work, for people and for agents that run it dozens of times per task.",
+   "check": "pytest --durations=10"
+  },
+  {
+   "id": "TST-09",
+   "level": "SHOULD",
+   "title": "Measure branch coverage and gate on a floor, not a vanity target",
+   "why": "Coverage finds untested code. It does not prove tested code is correct. 85-90% branch coverage is a healthy floor for most projects.",
+   "check": "pytest --cov --cov-branch --cov-fail-under"
+  },
+  {
+   "id": "SEC-01",
+   "level": "MUST",
+   "title": "No secrets in code, tests, logs or prompts; load them from the environment or a secret manager",
+   "why": "Repos, logs and agent transcripts all leak. Use pydantic-settings with SecretStr.",
+   "check": "ruff S105 S106; gitleaks / detect-private-key"
+  },
+  {
+   "id": "SEC-02",
+   "level": "MUST",
+   "title": "Never eval, exec, pickle.load or yaml.load untrusted data, including LLM output",
+   "why": "Model output is untrusted input. Parse it as JSON into a schema; never execute it.",
+   "check": "ruff S102 S301 S307 S506"
+  },
+  {
+   "id": "SEC-03",
+   "level": "MUST",
+   "title": "Never use shell=True with interpolated input; pass argument lists",
+   "why": "Command injection. `subprocess.run(['git', 'log', ref], check=True)`.",
+   "check": "ruff S602 S604 S605"
+  },
+  {
+   "id": "SEC-04",
+   "level": "MUST",
+   "title": "Use parameterised SQL, never string formatting",
+   "why": "SQL injection. Let the driver bind values. Python 3.14 t-strings make safe query builders possible.",
+   "check": "ruff S608"
+  },
+  {
+   "id": "SEC-05",
+   "level": "MUST",
+   "title": "Verify every new dependency exists, is maintained and is the one you meant",
+   "why": "LLMs invent plausible package names, and attackers register them ('slopsquatting'). Check PyPI, the repo and the download history before adding anything.",
+   "check": "review"
+  },
+  {
+   "id": "SEC-06",
+   "level": "SHOULD",
+   "title": "Audit dependencies for known vulnerabilities in CI",
+   "why": "`uvx pip-audit` against the exported lockfile catches known CVEs before release.",
+   "check": "pip-audit"
+  },
+  {
+   "id": "SEC-07",
+   "level": "SHOULD",
+   "title": "Use secrets for tokens and hashlib with modern algorithms",
+   "why": "`random` is predictable and MD5/SHA-1 are broken for security purposes.",
+   "check": "ruff S311 S324"
+  },
+  {
+   "id": "PRF-01",
+   "level": "MUST",
+   "title": "Measure before optimising",
+   "why": "Use a profiler (cProfile, the 3.15 sampling profiler, py-spy, Scalene) to find the hot path. Guesses are wrong most of the time.",
+   "check": "review"
+  },
+  {
+   "id": "PRF-02",
+   "level": "SHOULD",
+   "title": "Pick the right data structure: set/dict for membership, deque for queues",
+   "why": "`x in list` inside a loop is the most common accidental O(n²).",
+   "check": "ruff PERF"
+  },
+  {
+   "id": "PRF-03",
+   "level": "SHOULD",
+   "title": "Stream large data with generators and itertools",
+   "why": "Constant memory. `itertools.batched` (3.12) for chunking.",
+   "check": "review"
+  },
+  {
+   "id": "PRF-04",
+   "level": "MAY",
+   "title": "Cache pure functions with functools.cache or lru_cache",
+   "why": "Only pure functions with hashable arguments. Never on methods of objects that should be garbage-collected.",
+   "check": "ruff B019"
+  },
+  {
+   "id": "AGT-01",
+   "level": "MUST",
+   "title": "Read before you write: follow the repo's existing conventions first",
+   "why": "Local consistency beats this guide. Read AGENTS.md, pyproject.toml and neighbouring code before editing.",
+   "check": "review"
+  },
+  {
+   "id": "AGT-02",
+   "level": "MUST",
+   "title": "Run the verification loop before reporting done",
+   "why": "`ruff format`, `ruff check --fix`, the type checker, then `pytest`. Saying 'should work' is not verification.",
+   "check": "ruff + type checker + pytest"
+  },
+  {
+   "id": "AGT-03",
+   "level": "MUST",
+   "title": "Do not invent APIs; check the installed version",
+   "why": "Read the installed source or `help()`, or run `uv pip show`, before calling an unfamiliar function. Training data lags releases.",
+   "check": "type checker; review"
+  },
+  {
+   "id": "AGT-04",
+   "level": "MUST",
+   "title": "Do not add, upgrade or remove dependencies without approval",
+   "why": "Dependencies are a long-term cost and a supply-chain risk (see SEC-05). Prefer the standard library.",
+   "check": "review (lockfile diff)"
+  },
+  {
+   "id": "AGT-05",
+   "level": "MUST",
+   "title": "Make the smallest diff that solves the task",
+   "why": "No drive-by reformatting, renames or refactors. Reviewers must be able to see the change.",
+   "check": "review"
+  },
+  {
+   "id": "AGT-06",
+   "level": "MUST",
+   "title": "Silence nothing: no blanket noqa, type: ignore, skip or broad except added to get green",
+   "why": "Fix the cause. If suppression really is right, scope it to one code and write down why.",
+   "check": "ruff PGH003 RUF100"
+  },
+  {
+   "id": "AGT-07",
+   "level": "MUST",
+   "title": "Report honestly: what changed, what was verified, what was not",
+   "why": "Name the commands you ran and their results. Flag assumptions, skipped checks and anything uncertain.",
+   "check": "review"
+  },
+  {
+   "id": "AGT-08",
+   "level": "SHOULD",
+   "title": "Write code that is legible to the next agent",
+   "why": "Explicit types, no metaprogramming or monkeypatching, greppable names, one concept per module. Magic that saves you 3 lines costs every future reader context.",
+   "check": "review"
+  },
+  {
+   "id": "AGT-09",
+   "level": "MUST",
+   "title": "Never run destructive or outward-facing commands without approval",
+   "why": "No force-push, dropping data, publishing packages or calling production APIs on your own initiative.",
+   "check": "agent permissions / hooks"
+  },
+  {
+   "id": "AGT-10",
+   "level": "SHOULD",
+   "title": "Reproduce first: write the failing test, then fix",
+   "why": "A red test that turns green is the strongest evidence a fix works, and it keeps the fix from coming back.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-01",
+   "level": "MUST",
+   "title": "Treat model output as untrusted input: parse into a schema, then validate",
+   "why": "Use structured outputs plus a Pydantic model. Reject and retry, or fail loudly; never index blindly into a dict.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-02",
+   "level": "MUST",
+   "title": "Tool functions are typed, documented, narrow and idempotent where possible",
+   "why": "The signature and docstring become the tool schema the model sees. Narrow tools are easier for a model to use correctly.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-03",
+   "level": "MUST",
+   "title": "Every model or tool call has a timeout, a retry budget and backoff with jitter",
+   "why": "Models and APIs fail transiently. Unbounded retries turn an outage into a bill.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-04",
+   "level": "MUST",
+   "title": "Gate side effects behind explicit permission and least privilege",
+   "why": "Read tools freely; write, spend or delete only with confirmation, scoped credentials and an audit log.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-05",
+   "level": "SHOULD",
+   "title": "Keep prompts in versioned files or templates, not scattered string literals",
+   "why": "Prompts are code: review them, diff them and test them. Template strings (PEP 750) let you escape interpolated data.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-06",
+   "level": "SHOULD",
+   "title": "Evaluate with tests: golden sets, assertions and scored evals in CI",
+   "why": "Changing a model or prompt is a behavioural change, so it needs regression tests like any other.",
+   "check": "pytest"
+  },
+  {
+   "id": "AIS-07",
+   "level": "SHOULD",
+   "title": "Trace every run: inputs, tool calls, tokens, latency and cost",
+   "why": "Agent failures are path-dependent. Without traces (OpenTelemetry GenAI conventions) you cannot debug them.",
+   "check": "review"
+  },
+  {
+   "id": "AIS-08",
+   "level": "MUST",
+   "title": "Isolate code execution from model output in a sandbox",
+   "why": "Container, VM or WASM, with no ambient credentials, a network allow-list and resource limits.",
+   "check": "review"
+  }
+ ]
+}</script>
+<script type="application/json" id="data-agents">"# AGENTS.md\n\nInstructions for AI coding agents (and a quick reference for humans) working in this Python repository.\nBased on the Python Coding Guidelines; rule IDs such as `TYP-05` link to the full rationale in `rules.toml`.\n**Local conventions in this repo override anything below.**\n\n## Commands\n\n```bash\nuv sync                               # install exactly what uv.lock says\nuv run ruff format .                  # format\nuv run ruff check --fix .             # lint + safe autofixes\nuv run mypy src tests                 # type-check (strict)\nuv run pytest -x -q                   # tests, stop at first failure\nuv run pytest --cov                   # tests + branch coverage gate\nuv run pytest tests/test_x.py::test_y # one test\n```\n\n## Definition of done (run in this order, all must pass)\n\n1. `uv run ruff format .`\n2. `uv run ruff check --fix .` and then no remaining errors\n3. `uv run mypy src tests` with zero errors\n4. `uv run pytest`: everything green, including the new test for your change\n5. Report: what changed, the commands you ran and their results, and anything you did not verify.\n\nNever say \"should work\". Say what you ran.\n\n## Hard rules (MUST)\n\n- **Read before writing.** Look at neighbouring code, `pyproject.toml` and existing tests, and follow their patterns. (AGT-01)\n- **Smallest diff.** No drive-by reformatting, renames or refactors outside the task. (AGT-05)\n- **No new dependencies** without asking. Prefer the standard library. Before proposing a package, confirm it exists on PyPI and is the one you mean. (AGT-04, SEC-05)\n- **No invented APIs.** Check the installed version (`uv pip show pkg`, read the source in `.venv`) before using an unfamiliar call. (AGT-03)\n- **Silence nothing.** No blanket `# noqa`, `# type: ignore`, `pytest.skip`, or `except Exception: pass` added to get green. A needed suppression names a code and a reason: `# type: ignore[arg-type]  # stub bug, see #123`. (AGT-06, TYP-06)\n- **Never weaken, skip or delete a test** to make a change pass. (TST-07)\n- **Test first for bugs.** Write the failing test, watch it fail, then fix. (AGT-10, TST-03)\n- **No secrets** in code, tests, logs or output. (SEC-01)\n- **Never execute model or user input**: no `eval`, `exec`, `pickle.load`, `shell=True`. (SEC-02, SEC-03)\n- **Ask first** before destructive or outward-facing actions: deleting data, force-push, publishing, calling production services. (AGT-09)\n\n## Python style (enforced by tooling, listed so you write it right the first time)\n\n- Python `>=3.12` (see `requires-python`). Use modern syntax: `list[int]`, `X | None`, `def f[T](x: T) -> T`, `type Alias = ...`, `match`.\n- Type every public signature. No `Any` (use `object`, a `Protocol` or a `TypedDict`). Interfaces are `Protocol`s, not `IFoo(ABC)`.\n- Naming: `snake_case` functions, variables and modules; `PascalCase` classes; `UPPER_SNAKE` constants typed `Final`. No `I` prefixes, no type names in variable names.\n- Data: `@dataclass(frozen=True, slots=True, kw_only=True)` inside; Pydantic models at I/O boundaries; `StrEnum` or `Literal` for closed sets; `Decimal` for money; timezone-aware `datetime`.\n- Errors: catch narrow exceptions, `raise ... from err`, messages that include the bad value and how to fix it. Package errors subclass one base error.\n- Logging: `log = logging.getLogger(__name__)`; `log.info(\"saved %s\", key)`. No `print`, no f-strings in log calls.\n- Async: `asyncio.TaskGroup`, never bare `create_task`. Every network call has a timeout. Nothing blocking inside `async def`.\n- Docstrings: Google style (`Args:`, `Returns:`, `Raises:`), no types repeated inside them, and a summary line in the imperative mood.\n- Paths: `pathlib.Path`. Strings: f-strings. Imports: absolute, never `*`.\n\n## Tests\n\n- `tests/` mirrors `src/<pkg>/`. Name tests `test_<unit>_<behaviour>`. Arrange / Act / Assert.\n- Prefer in-memory fakes that implement the `Protocol` over `unittest.mock`. Mock only at process boundaries (HTTP, clock, filesystem).\n- Use `pytest.mark.parametrize` for case tables and Hypothesis for invariants.\n- Tests are offline and deterministic: use `tmp_path`, inject the clock and randomness, no real network.\n\n## Project map\n\n<!-- Fill in. Agents read this first; keep it short and current. -->\n- `src/<pkg>/`: package code. The public API is what `__init__.py` re-exports.\n- `tests/`: pytest suite.\n- `pyproject.toml`: metadata, dependencies and all tool configuration.\n- Ask before touching: `migrations/`, `.github/workflows/`, anything under `deploy/`.\n"</script>
+<script>
+{
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $ = id => document.getElementById(id);
+const REPO = 'https://github.com/rsaz/PythonCodingGuidelines/blob/main/';
+const data = JSON.parse($('data-rules').textContent || '{}');
+const areas = data.areas || [];
+const rules = data.rules || [];
+const agentsMd = JSON.parse($('data-agents').textContent || '""');
+const LEVELS = ['MUST', 'SHOULD', 'MAY'];
+
+async function copy(text, btn) {
+  const old = btn.textContent;
+  try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied'; }
+  catch { btn.textContent = 'Select and copy'; }
+  setTimeout(() => { btn.textContent = old; }, 1600);
+}
+
+/* hero figures */
+const n = lv => rules.filter(r => r.level === lv).length;
+$('figs').innerHTML = [[rules.length, 'rules'], [n('MUST'), 'MUST'], [areas.length, 'areas'], ['4', 'gates to done']]
+  .map(([v, l]) => `<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+/* gates in the hero picture */
+const gates = ['ruff format', 'ruff check', 'mypy --strict', 'pytest'];
+$('gates').innerHTML = gates.map((g, i) => {
+  const y = 128 + i * 46;
+  return `<rect x="330" y="${y}" width="168" height="38" rx="19" fill="#fff"/>` +
+    `<circle cx="352" cy="${y + 19}" r="8" fill="#1f7a4a"/><path d="M348 ${y + 19}l3 3l5-6" stroke="#fff" stroke-width="2" fill="none"/>` +
+    `<text x="368" y="${y + 25}" fill="#121a24" font-family="JetBrains Mono, monospace" font-size="16">${esc(g)}</text>`;
+}).join('');
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('dot').remove();
+
+/* explorer */
+const state = { q: '', area: 'ALL', levels: new Set(LEVELS) };
+try {
+  const saved = JSON.parse(localStorage.getItem('pcg-filter') || 'null');
+  if (saved) { state.area = saved.area || 'ALL'; state.levels = new Set(saved.levels || LEVELS); }
+} catch {}
+const save = () => { try { localStorage.setItem('pcg-filter', JSON.stringify({ area: state.area, levels: [...state.levels] })); } catch {} };
+const areaById = Object.fromEntries(areas.map(a => [a.id, a]));
+
+function chips() {
+  $('levels').innerHTML = LEVELS.map(lv =>
+    `<button type="button" class="chip" id="lv-${lv}" data-lv="${lv}" aria-pressed="${state.levels.has(lv)}">${lv} · ${n(lv)}</button>`).join('');
+  $('areas').innerHTML = [['ALL', 'All areas']].concat(areas.map(a => [a.id, a.name])).map(([id, name]) =>
+    `<button type="button" class="chip" id="area-${esc(id)}" data-area="${esc(id)}" aria-pressed="${state.area === id}">${esc(name)}</button>`).join('');
+}
+
+function render() {
+  const q = state.q.trim().toLowerCase();
+  const hits = rules.filter(r =>
+    state.levels.has(r.level) &&
+    (state.area === 'ALL' || r.id.startsWith(state.area + '-')) &&
+    (!q || [r.id, r.title, r.why, r.check].join(' ').toLowerCase().includes(q)));
+  $('count').textContent = `${hits.length} of ${rules.length} rules`;
+  $('rules').innerHTML = hits.length ? hits.map(r => {
+    const a = areaById[r.id.split('-')[0]];
+    return `<article class="rule" id="rule-${esc(r.id)}">
+      <div class="top"><span class="rid">${esc(r.id)}</span><span class="lv ${esc(r.level)}">${esc(r.level)}</span></div>
+      <h3>${esc(r.title)}</h3><p>${esc(r.why)}</p>
+      <div class="chk">Enforced by <code>${esc(r.check)}</code>${a ? ` · <a href="${REPO}${esc(a.doc)}">${esc(a.name)}</a>` : ''}</div>
+    </article>`;
+  }).join('') : '<div class="empty">No rule matches. Try a broader word, or turn a level back on.</div>';
+}
+
+$('q').addEventListener('input', e => { state.q = e.target.value; render(); });
+$('levels').addEventListener('click', e => {
+  const b = e.target.closest('[data-lv]'); if (!b) return;
+  const lv = b.dataset.lv;
+  if (state.levels.has(lv) && state.levels.size > 1) state.levels.delete(lv); else state.levels.add(lv);
+  save(); chips(); render();
+});
+$('areas').addEventListener('click', e => {
+  const b = e.target.closest('[data-area]'); if (!b) return;
+  state.area = b.dataset.area; save(); chips(); render();
+});
+chips(); render();
+
+/* definition of done */
+const steps = [
+  ['Format', 'Ruff rewrites layout so nobody argues about it.', 'uv run ruff format .'],
+  ['Lint', 'Hundreds of bug, security and modernisation checks, with safe autofixes.', 'uv run ruff check --fix .'],
+  ['Type-check', 'Strict mode. Zero errors, no new blanket ignores.', 'uv run mypy src tests'],
+  ['Test', 'Including the new test that failed before the change.', 'uv run pytest -x -q'],
+];
+$('steps').innerHTML = steps.map(([t, d, c], i) =>
+  `<div class="step"><h3>${esc(t)}</h3><p>${esc(d)}</p><div class="cmd"><code>${esc(c)}</code><button class="copy" type="button" id="cp-${i}" data-cmd="${esc(c)}">Copy</button></div></div>`).join('');
+$('steps').addEventListener('click', e => { const b = e.target.closest('[data-cmd]'); if (b) copy(b.dataset.cmd, b); });
+
+/* toolchain */
+const tools = [
+  ['Python versions, environments, dependencies, lockfile', 'uv', 'pyenv, venv, pip, pip-tools, pipx, poetry'],
+  ['Formatting', 'ruff format', 'black'],
+  ['Linting and import sorting', 'ruff check', 'flake8 and plugins, isort, pyupgrade, pydocstyle'],
+  ['Type checking (one gate)', 'mypy or pyright', 'nothing; ty and pyrefly are the fast newcomers'],
+  ['Tests', 'pytest + Hypothesis', 'unittest, nose'],
+  ['Git hooks', 'pre-commit or prek', 'ad-hoc scripts'],
+  ['Configuration', 'pyproject.toml', 'setup.py, setup.cfg, requirements.txt, pytest.ini, .pylintrc'],
+  ['Vulnerability audit', 'pip-audit', 'safety'],
+];
+$('tools').innerHTML = tools.map(([j, u, r]) => `<tr><td>${esc(j)}</td><td><b>${esc(u)}</b></td><td>${esc(r)}</td></tr>`).join('');
+
+/* versions */
+const vers = [
+  ['3.15', 'new', 'Newest · Oct 2026', ['lazy import (PEP 810)', 'UTF-8 mode by default (PEP 686)', 'profiling sampling profiler (PEP 799)', '[*xs for xs in groups] (PEP 798)', 'closed TypedDict (PEP 728)']],
+  ['3.14', 'bug', 'Bug fixes · recommended', ['t-strings for safe templating (PEP 750)', 'Lazy annotations, annotationlib (PEP 649)', 'Free-threaded build supported (PEP 779)', 'concurrent.interpreters (PEP 734)', 'except A, B: without parentheses', 'uuid7(), compression.zstd']],
+  ['3.13', 'sec', 'Security fixes', ['New REPL', 'TypeIs, ReadOnly, type parameter defaults', '@warnings.deprecated', 'copy.replace(), Queue.shutdown()']],
+  ['3.12', 'sec', 'Security fixes · guide baseline', ['def f[T](x: T) and type Alias = ... (PEP 695)', 'Nested f-string quotes (PEP 701)', '@override', 'itertools.batched']],
+  ['3.11', 'sec', 'Security fixes', ['TaskGroup, asyncio.timeout', 'ExceptionGroup, except*', 'tomllib, Self, add_note()', 'About 25% faster']],
+  ['3.10', 'eol', 'End of life Oct 2026', ['match statement', 'X | Y unions', 'zip(strict=True)']],
+];
+$('vers').innerHTML = vers.map(([v, cls, st, fs]) =>
+  `<div class="ver"><div class="n">${esc(v)}</div><div><span class="st ${cls}">${esc(st)}</span><ul>${fs.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>`).join('');
+
+/* review smells */
+const smells = [
+  ['Hallucinated APIs', 'Methods or arguments that do not exist in your installed version.'],
+  ['Phantom dependencies', 'New or misspelled packages. Read the uv.lock diff.'],
+  ['Test tampering', 'Loosened asserts, new skip or xfail, deleted cases, pytest.raises(Exception).'],
+  ['Tautological tests', 'Asserting a mock was called, or recomputing the expectation with the same code.'],
+  ['Swallowed errors', 'Broad except with pass, return None or a quiet default.'],
+  ['Suppression spray', 'type: ignore, noqa, cast() and Any added to get green.'],
+  ['Over-engineering', 'Factories and abstract classes with one implementation.'],
+  ['Duplicate helpers', 'Re-implementing what the codebase or the standard library already has.'],
+  ['Confident wrong docs', 'Docstrings that describe behaviour the code does not have.'],
+  ['Stale idioms', 'typing.List, Optional, os.path, datetime.utcnow(). Ruff UP, PTH and DTZ catch them.'],
+  ['Scope creep', 'Unrelated renames and reformatting hiding the real change.'],
+  ['Unverified claims', '"Should work" with no command output to back it.'],
+];
+$('smells').innerHTML = smells.map(([t, d]) => `<div class="smell"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('');
+
+/* AGENTS.md */
+$('agentsmd').textContent = agentsMd;
+$('copyAgents').addEventListener('click', e => copy(agentsMd, e.currentTarget));
+}
+</script>
+</body>
+</html>
