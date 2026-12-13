@@ -34,9 +34,7 @@ class InsufficientStockError(InventoryError):
             requested: Units asked for.
             available: Units currently in stock.
         """
-        super().__init__(
-            f"Cannot reserve {requested} x {sku!r}: only {available} in stock"
-        )
+        super().__init__(f"Cannot reserve {requested} x {sku!r}: only {available} in stock")
         self.sku = sku
         self.requested = requested
         self.available = available
