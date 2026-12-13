@@ -57,6 +57,12 @@ header.band::after{content:"";position:absolute;width:min(70vw,760px);aspect-rat
 .logo svg{width:34px;height:34px}
 .gh{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.14);text-decoration:none;font-weight:600;font-size:15px;transition:background .2s}
 .gh:hover{background:rgba(255,255,255,.26)}
+.stars{display:inline-flex;align-items:center;gap:5px;margin-left:4px;padding-left:10px;border-left:1px solid rgba(255,255,255,.35);font-variant-numeric:tabular-nums}
+.stars svg{width:15px;height:15px;color:var(--yel);transition:transform .4s var(--ease)}
+.gh:hover .stars svg{transform:rotate(72deg) scale(1.15)}
+.stars.pop b{animation:starpop .5s var(--ease)}
+@keyframes starpop{40%{transform:scale(1.35)}}
+.stars b{display:inline-block}
 .hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,64px);align-items:center}
 .hero .kicker{display:inline-flex;align-items:center;gap:8px;color:var(--yel);font-weight:600;margin-bottom:16px;animation:rise .7s var(--ease) both}
 .kicker i{width:8px;height:8px;border-radius:50%;background:var(--yel);animation:beat 1.6s ease-in-out infinite}
@@ -331,7 +337,7 @@ footer a{color:#fff}
  <div class="wrap">
   <div class="top">
    <a class="logo" href="#"><svg viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="6" fill="#ffffff"/><rect x="14" y="14" width="18" height="18" rx="6" fill="#ffd43b"/><circle cx="8" cy="8" r="2" fill="#3776ab"/><circle cx="26" cy="26" r="2" fill="#3776ab"/></svg>Python guidelines</a>
-   <a class="gh" href="https://github.com/rsaz/PythonCodingGuidelines"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+   <a class="gh" href="https://github.com/rsaz/PythonCodingGuidelines"><svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38v-1.33c-2.23.48-2.7-1.07-2.7-1.07-.36-.92-.89-1.17-.89-1.17-.73-.5.05-.49.05-.49.81.06 1.23.83 1.23.83.72 1.23 1.88.87 2.34.67.07-.52.28-.87.51-1.07-1.78-.2-3.65-.89-3.65-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>GitHub<span class="stars" id="stars" hidden aria-label="GitHub stars"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 .9l2.2 4.5 4.9.7-3.6 3.5.9 4.9L8 12.2l-4.4 2.3.9-4.9L.9 6.1l4.9-.7z"/></svg><b id="starN"></b></span></a>
   </div>
   <div class="hero">
    <div>
@@ -420,7 +426,7 @@ footer a{color:#fff}
 <section class="band" id="versions">
  <div class="wrap">
   <h2>Write the Python your requires-python allows</h2>
-  <p class="lede">Agents: use every feature up to the declared minimum version, and nothing newer. Support windows as of December 2026; the yellow line is today.</p>
+  <p class="lede">Agents: use every feature up to the declared minimum version, and nothing newer. Support windows follow the core team's release schedule; status labels are worked out from today's date, the yellow line.</p>
   <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
   <div id="vers"></div>
   <div class="legend"><span><i style="background:var(--blue)"></i>Bug fixes</span><span><i style="background:color-mix(in srgb,var(--sky) 38%,transparent)"></i>Security fixes only</span><span><i style="background:var(--yel);width:2px;border-radius:0"></i>Today</span></div>
@@ -1213,6 +1219,7 @@ footer a{color:#fff}
   }
  ]
 }</script>
+<script type="application/json" id="data-repo">{"stars": 9}</script>
 <script type="application/json" id="data-agents">"# AGENTS.md\n\nInstructions for AI coding agents (and a quick reference for humans) working in this Python repository.\nBased on the Python Coding Guidelines; rule IDs such as `TYP-05` link to the full rationale in `rules.toml`.\n**Local conventions in this repo override anything below.**\n\n## Commands\n\n```bash\nuv sync                               # install exactly what uv.lock says\nuv run ruff format .                  # format\nuv run ruff check --fix .             # lint + safe autofixes\nuv run mypy src tests                 # type-check (strict)\nuv run pytest -x -q                   # tests, stop at first failure\nuv run pytest --cov                   # tests + branch coverage gate\nuv run pytest tests/test_x.py::test_y # one test\n```\n\n## Definition of done (run in this order, all must pass)\n\n1. `uv run ruff format .`\n2. `uv run ruff check --fix .` and then no remaining errors\n3. `uv run mypy src tests` with zero errors\n4. `uv run pytest`: everything green, including the new test for your change\n5. Report: what changed, the commands you ran and their results, and anything you did not verify.\n\nNever say \"should work\". Say what you ran.\n\n## Hard rules (MUST)\n\n- **Read before writing.** Look at neighbouring code, `pyproject.toml` and existing tests, and follow their patterns. (AGT-01)\n- **Smallest diff.** No drive-by reformatting, renames or refactors outside the task. (AGT-05)\n- **No new dependencies** without asking. Prefer the standard library. Before proposing a package, confirm it exists on PyPI and is the one you mean. (AGT-04, SEC-05)\n- **No invented APIs.** Check the installed version (`uv pip show pkg`, read the source in `.venv`) before using an unfamiliar call. (AGT-03)\n- **Silence nothing.** No blanket `# noqa`, `# type: ignore`, `pytest.skip`, or `except Exception: pass` added to get green. A needed suppression names a code and a reason: `# type: ignore[arg-type]  # stub bug, see #123`. (AGT-06, TYP-06)\n- **Never weaken, skip or delete a test** to make a change pass. (TST-07)\n- **Test first for bugs.** Write the failing test, watch it fail, then fix. (AGT-10, TST-03)\n- **No secrets** in code, tests, logs or output. (SEC-01)\n- **Never execute model or user input**: no `eval`, `exec`, `pickle.load`, `shell=True`. (SEC-02, SEC-03)\n- **Ask first** before destructive or outward-facing actions: deleting data, force-push, publishing, calling production services. (AGT-09)\n\n## Python style (enforced by tooling, listed so you write it right the first time)\n\n- Python `>=3.12` (see `requires-python`). Use modern syntax: `list[int]`, `X | None`, `def f[T](x: T) -> T`, `type Alias = ...`, `match`.\n- Type every public signature. No `Any` (use `object`, a `Protocol` or a `TypedDict`). Interfaces are `Protocol`s, not `IFoo(ABC)`.\n- Naming: `snake_case` functions, variables and modules; `PascalCase` classes; `UPPER_SNAKE` constants typed `Final`. No `I` prefixes, no type names in variable names.\n- Data: `@dataclass(frozen=True, slots=True, kw_only=True)` inside; Pydantic models at I/O boundaries; `StrEnum` or `Literal` for closed sets; `Decimal` for money; timezone-aware `datetime`.\n- Errors: catch narrow exceptions, `raise ... from err`, messages that include the bad value and how to fix it. Package errors subclass one base error.\n- Logging: `log = logging.getLogger(__name__)`; `log.info(\"saved %s\", key)`. No `print`, no f-strings in log calls.\n- Async: `asyncio.TaskGroup`, never bare `create_task`. Every network call has a timeout. Nothing blocking inside `async def`.\n- Docstrings: Google style (`Args:`, `Returns:`, `Raises:`), no types repeated inside them, and a summary line in the imperative mood.\n- Paths: `pathlib.Path`. Strings: f-strings. Imports: absolute, never `*`.\n\n## Tests\n\n- `tests/` mirrors `src/<pkg>/`. Name tests `test_<unit>_<behaviour>`. Arrange / Act / Assert.\n- Prefer in-memory fakes that implement the `Protocol` over `unittest.mock`. Mock only at process boundaries (HTTP, clock, filesystem).\n- Use `pytest.mark.parametrize` for case tables and Hypothesis for invariants.\n- Tests are offline and deterministic: use `tmp_path`, inject the clock and randomness, no real network.\n\n## Project map\n\n<!-- Fill in. Agents read this first; keep it short and current. -->\n- `src/<pkg>/`: package code. The public API is what `__init__.py` re-exports.\n- `tests/`: pytest suite.\n- `pyproject.toml`: metadata, dependencies and all tool configuration.\n- Ask before touching: `migrations/`, `.github/workflows/`, anything under `deploy/`.\n"</script>
 <script>
 {
@@ -1519,26 +1526,34 @@ const tools = [
 $('tools').innerHTML = tools.map(([j, u, old]) => `<div class="tool"><span class="job">${esc(j)}</span><span class="new">${esc(u)}</span><span class="arr" aria-hidden="true">←</span><span class="old" aria-label="Replaces ${esc(old.join(', '))}">${old.map(o => `<span>${esc(o)}</span>`).join('')}</span></div>`).join('');
 
 /* versions */
-const START = 2021.75, SPAN = 10, TODAY = 2026.95;
+const now = new Date();
+const START = 2021.75, SPAN = 10, TODAY = now.getFullYear() + (now.getMonth() + (now.getDate() - 1) / 31) / 12;
 const pos = y => ((y - START) / SPAN * 100).toFixed(2);
 $('ticks').innerHTML = [2022, 2024, 2026, 2028, 2030].map(y => `<span style="left:${pos(y)}%">${y}</span>`).join('');
 const vers = [
-  ['3.15', 'new', 'Newest · Oct 2026', 2026.75, 2028.75, ['lazy import (PEP 810)', 'UTF-8 mode by default (PEP 686)', 'profiling sampling profiler (PEP 799)', '[*xs for xs in groups] (PEP 798)', 'closed TypedDict (PEP 728)']],
-  ['3.14', 'bug', 'Bug fixes · recommended', 2025.75, 2027.75, ['t-strings for safe templating (PEP 750)', 'Lazy annotations, annotationlib (PEP 649)', 'Free-threaded build supported (PEP 779)', 'concurrent.interpreters (PEP 734)', 'except A, B: without parentheses', 'uuid7(), compression.zstd']],
-  ['3.13', 'sec', 'Security fixes', 2024.75, 2026.75, ['New REPL', 'TypeIs, ReadOnly, type parameter defaults', '@warnings.deprecated', 'copy.replace(), Queue.shutdown()']],
-  ['3.12', 'sec', 'Security fixes · guide baseline', 2023.75, 2025.33, ['def f[T](x: T) and type Alias = ... (PEP 695)', 'Nested f-string quotes (PEP 701)', '@override', 'itertools.batched']],
-  ['3.11', 'sec', 'Security fixes', 2022.75, 2024.33, ['TaskGroup, asyncio.timeout', 'ExceptionGroup, except*', 'tomllib, Self, add_note()', 'About 25% faster']],
-  ['3.10', 'eol', 'End of life Oct 2026', 2021.75, 2023.33, ['match statement', 'X | Y unions', 'zip(strict=True)']],
+  ['3.15', 2026.75, 2028.75, '', ['lazy import (PEP 810)', 'UTF-8 mode by default (PEP 686)', 'profiling sampling profiler (PEP 799)', '[*xs for xs in groups] (PEP 798)', 'closed TypedDict (PEP 728)']],
+  ['3.14', 2025.75, 2027.75, 'recommended', ['t-strings for safe templating (PEP 750)', 'Lazy annotations, annotationlib (PEP 649)', 'Free-threaded build supported (PEP 779)', 'concurrent.interpreters (PEP 734)', 'except A, B: without parentheses', 'uuid7(), compression.zstd']],
+  ['3.13', 2024.75, 2026.75, '', ['New REPL', 'TypeIs, ReadOnly, type parameter defaults', '@warnings.deprecated', 'copy.replace(), Queue.shutdown()']],
+  ['3.12', 2023.75, 2025.25, 'guide baseline', ['def f[T](x: T) and type Alias = ... (PEP 695)', 'Nested f-string quotes (PEP 701)', '@override', 'itertools.batched']],
+  ['3.11', 2022.75, 2024.25, '', ['TaskGroup, asyncio.timeout', 'ExceptionGroup, except*', 'tomllib, Self, add_note()', 'About 25% faster']],
+  ['3.10', 2021.75, 2023.25, '', ['match statement', 'X | Y unions', 'zip(strict=True)']],
 ];
-$('vers').innerHTML = vers.map(([v, cls, st, rel, bugEnd, fs], i) => {
-  const eol = Math.min(rel + 5, START + SPAN);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const when = y => `${MONTHS[Math.floor((y % 1) * 12 + 1e-6)]} ${Math.floor(y)}`;
+const newest = Math.max(...vers.filter(v => v[1] <= TODAY).map(v => v[1]));
+$('vers').innerHTML = vers.map(([v, rel, bugEnd, note, fs], i) => {
+  const eol = rel + 5, shown = Math.min(eol, START + SPAN);
+  const [cls, label] = rel > TODAY ? ['sec', `Planned · ${when(rel)}`]
+    : TODAY >= eol ? ['eol', `End of life ${when(eol)}`]
+    : rel === newest ? ['new', `Newest · ${when(rel)}`]
+    : TODAY < bugEnd ? ['bug', 'Bug fixes'] : ['sec', 'Security fixes'];
   return `<div class="ver"><div class="n">${esc(v)}</div><div>
-    <div class="track" role="img" aria-label="Python ${esc(v)}: bug fixes until ${Math.floor(bugEnd)}, security fixes until ${Math.floor(rel + 5)}">
-      <div class="sg sec" style="--i:${i};left:${pos(rel)}%;width:${pos(START + eol - rel)}%"></div>
+    <div class="track" role="img" aria-label="Python ${esc(v)}: bug fixes until ${when(bugEnd)}, security fixes until ${when(eol)}">
+      <div class="sg sec" style="--i:${i};left:${pos(rel)}%;width:${pos(START + shown - rel)}%"></div>
       <div class="sg bug" style="--i:${i};left:${pos(rel)}%;width:${pos(START + bugEnd - rel)}%"></div>
-      <div class="today" style="left:${pos(TODAY)}%"></div>
+      <div class="today" style="left:${pos(Math.min(TODAY, START + SPAN))}%"></div>
     </div>
-    <span class="st ${cls}">${esc(st)}</span><ul>${fs.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>`;
+    <span class="st ${cls}">${esc(label + (note ? ' · ' + note : ''))}</span><ul>${fs.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div>`;
 }).join('');
 
 /* review checklist */
@@ -1573,6 +1588,26 @@ $('ringReset').addEventListener('click', () => {
   document.querySelectorAll('#chk input').forEach(c => { c.checked = false; }); ring();
 });
 ring();
+
+/* GitHub stars: deploy-time count first, then the live count when GitHub's API is reachable */
+{
+  const fmt = v => v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1).replace(/\.0$/, '') + 'k' : String(v);
+  const box = $('stars'), num = $('starN');
+  const show = (v, animate) => {
+    if (!(v >= 0)) return;
+    box.hidden = false; num.textContent = fmt(v);
+    box.setAttribute('aria-label', `${v} GitHub stars`);
+    if (animate && !still) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+  };
+  let baked = -1;
+  try { baked = JSON.parse($('data-repo').textContent).stars; } catch {}
+  show(baked, false);
+  const ctl = new AbortController(); setTimeout(() => ctl.abort(), 4000);
+  fetch('https://api.github.com/repos/rsaz/PythonCodingGuidelines', { signal: ctl.signal, headers: { Accept: 'application/vnd.github+json' } })
+    .then(r => r.ok ? r.json() : null)
+    .then(j => { if (j && Number.isInteger(j.stargazers_count) && j.stargazers_count !== baked) show(j.stargazers_count, true); })
+    .catch(() => {});
+}
 
 /* AGENTS.md */
 $('agentsmd').textContent = agentsMd;
