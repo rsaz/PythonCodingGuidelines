@@ -16,6 +16,14 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: uv run scripts/build.py --check
 
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx ruff format --check scripts
+      - run: uvx ruff check --output-format=github scripts
+
   example:
     runs-on: ubuntu-latest
     strategy:

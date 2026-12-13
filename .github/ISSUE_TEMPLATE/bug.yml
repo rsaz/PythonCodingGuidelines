@@ -1,0 +1,24 @@
+name: Bug
+description: A wrong fact, a broken example or link, a template that doesn't work, or a site problem.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: File and section, rule ID or site URL.
+      placeholder: docs/03-type-hints.md, "Narrowing, not casting"
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong
+    validations:
+      required: true
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix or source
+      description: A link to the PEP or docs helps a lot.

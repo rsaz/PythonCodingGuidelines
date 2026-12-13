@@ -1,0 +1,18 @@
+# Ruff settings for this repository's own scripts (examples/ has its own pyproject.toml).
+line-length = 100
+target-version = "py312"
+extend-exclude = ["examples", "templates"]
+
+[lint]
+select = ["ALL"]
+ignore = [
+  "COM812", # trailing commas: the formatter owns this
+  "D203",   # conflicts with D211
+  "D213",   # conflicts with D212
+  "CPY001", # no copyright header required
+  "T201",   # scripts may print
+  "INP001", # scripts/ is not a package
+]
+
+[lint.pydocstyle]
+convention = "google"

@@ -1,7 +1,23 @@
+<div align="center">
+
 # Python Coding Guidelines
 
-**Modern Python guidelines for humans and AI coding agents.**
-Python 3.12+ · uv · Ruff · strict typing · pytest · written for agents · updated December 2026
+**Python written to be read by people and agents.**
+
+[![CI](https://github.com/rsaz/PythonCodingGuidelines/actions/workflows/ci.yml/badge.svg)](https://github.com/rsaz/PythonCodingGuidelines/actions/workflows/ci.yml)
+[![Site](https://github.com/rsaz/PythonCodingGuidelines/actions/workflows/pages.yml/badge.svg)](https://rsaz.github.io/PythonCodingGuidelines/)
+[![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-3776ab?logo=python&logoColor=white)](docs/11-modern-python.md)
+[![Rules](https://img.shields.io/badge/rules-95-ffd43b)](docs/rules.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-2fbf71)](CONTRIBUTING.md)
+
+**[Open the interactive site →](https://rsaz.github.io/PythonCodingGuidelines/)**
+
+[Rules](docs/rules.md) · [Chapters](#the-guide) · [Templates](templates) · [AGENTS.md](templates/AGENTS.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md)
+
+</div>
+
+---
 
 These are the rules, tools and practices for writing Python that people can read, machines can check, and AI agents can safely change. Every rule has a **stable ID**, a **level** (MUST / SHOULD / MAY) and the **tool that enforces it**. That way a reviewer can write "violates `ERR-02`", an agent can load the rules from [`rules.toml`](rules.toml), and CI can prove compliance.
 
@@ -9,7 +25,7 @@ These are the rules, tools and practices for writing Python that people can read
 
 ## Use it in 60 seconds
 
-**Humans:** read the [principles](docs/00-principles.md), skim the [rule index](docs/rules.md), and open the **[interactive site](https://rsaz.github.io/PythonCodingGuidelines/)**.
+**Humans:** open the **[interactive site](https://rsaz.github.io/PythonCodingGuidelines/)**. It has a live editor that shows rules being applied, a searchable rule explorer with links you can paste into reviews, side-by-side before and after examples, and a review checklist for AI-written code. Then read the [principles](docs/00-principles.md) and skim the [rule index](docs/rules.md).
 
 **Your repo:** copy the templates and adapt them:
 
@@ -81,7 +97,10 @@ The report then says which commands ran and what they returned. *"Should work"* 
 ├── templates/                # drop-in pyproject.toml, pre-commit, CI, AGENTS.md
 ├── examples/inventory/       # a small package written to the rules, with tests
 ├── scripts/build.py          # rules.toml → docs/rules.md + site data (--check for CI)
-└── site/index.html           # interactive rule explorer (static, no build step)
+├── site/index.html           # the interactive site, deployed to GitHub Pages
+├── CONTRIBUTING.md           # how to propose and change rules
+├── CHANGELOG.md              # what changed, by rule ID
+└── .github/                  # CI, Pages deploy, issue forms, PR template
 ```
 
 ## The reference example
@@ -110,12 +129,17 @@ The first version of this guide was written in 2023. This version keeps its inte
 
 ## Contributing
 
-1. Propose or change a rule in [`rules.toml`](rules.toml) (ID, level, title, why, check) and explain it in the matching chapter.
-2. Regenerate the derived files: `uv run scripts/build.py` (CI runs `--check`).
-3. If the rule is demonstrable in code, show it in `examples/inventory`, with a test.
-4. Keep claims verifiable: link the PEP, the docs, or a benchmark.
+Contributions are welcome, and disagreeing is contributing. These guidelines get better when people try to disprove them.
 
-Rule IDs are permanent. Retire a rule by marking it deprecated in its `why`; never reuse an ID.
+| You want to… | Go to |
+|---|---|
+| Challenge an existing rule | [Rule change issue](https://github.com/rsaz/PythonCodingGuidelines/issues/new?template=rule-change.yml) |
+| Propose a new rule | [New rule issue](https://github.com/rsaz/PythonCodingGuidelines/issues/new?template=new-rule.yml) |
+| Ask a question or float an idea | [Discussions](https://github.com/rsaz/PythonCodingGuidelines/discussions) |
+| Fix a mistake or broken example | [Bug issue](https://github.com/rsaz/PythonCodingGuidelines/issues/new?template=bug.yml) or a pull request |
+| Report a security problem | [Private advisory](https://github.com/rsaz/PythonCodingGuidelines/security/advisories/new) ([SECURITY.md](SECURITY.md)) |
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) for how rules work and the PR checklist. In short: edit [`rules.toml`](rules.toml) and the matching chapter, run `uv run scripts/build.py`, and open a PR. CI checks the rest. Everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

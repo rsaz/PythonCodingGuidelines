@@ -1,0 +1,58 @@
+name: New rule
+description: Propose a rule that the guide doesn't cover yet.
+title: "[New rule] "
+labels: ["new-rule"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - ENV (project & tooling)
+        - STY (style & naming)
+        - TYP (type hints)
+        - DOC (docstrings & comments)
+        - DAT (data modelling & API design)
+        - ERR (errors & logging)
+        - CON (async & concurrency)
+        - TST (testing)
+        - SEC (security & supply chain)
+        - PRF (performance)
+        - AGT (agentic coding protocol)
+        - AIS (building AI systems)
+    validations:
+      required: true
+  - type: dropdown
+    id: level
+    attributes:
+      label: Proposed level
+      description: MUST only if a violation should block a merge.
+      options: [MUST, SHOULD, MAY]
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Rule
+      description: One imperative line.
+      placeholder: Use TypedDict(closed=True) for JSON objects with a fixed set of keys
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: The concrete failure this rule prevents.
+    validations:
+      required: true
+  - type: input
+    id: check
+    attributes:
+      label: Enforced by
+      description: Tool and rule code, or "review" if no tool can check it.
+      placeholder: ruff UP045
+  - type: textarea
+    id: example
+    attributes:
+      label: Bad → good example
+      render: python

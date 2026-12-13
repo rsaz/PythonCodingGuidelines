@@ -1,0 +1,10 @@
+version: 2
+updates:
+  # Keep the actions used by this repo's own workflows current.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

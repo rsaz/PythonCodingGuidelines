@@ -1,0 +1,43 @@
+name: Rule change
+description: Challenge, reword, re-level or deprecate an existing rule.
+title: "[Rule change] <ID>: "
+labels: ["rule-change"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Disagreeing is contributing. The strongest proposals bring evidence: a PEP, documentation, a benchmark or a real-world failure.
+  - type: input
+    id: rule
+    attributes:
+      label: Rule ID
+      description: As it appears in rules.toml.
+      placeholder: ERR-02
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What should change?
+      options:
+        - Wording or rationale
+        - Level (MUST / SHOULD / MAY)
+        - Enforcement (check)
+        - The rule itself is wrong or outdated
+        - Deprecate the rule
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: The rule as you'd like it to read.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Links, measurements or examples that support the change.
+    validations:
+      required: true

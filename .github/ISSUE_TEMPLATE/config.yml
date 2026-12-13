@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or idea
+    url: https://github.com/rsaz/PythonCodingGuidelines/discussions
+    about: Ask a question or float an idea before proposing a formal change.
+  - name: Security problem
+    url: https://github.com/rsaz/PythonCodingGuidelines/security/advisories/new
+    about: Report security issues privately, not as a public issue.
