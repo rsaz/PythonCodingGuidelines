@@ -9,7 +9,7 @@ These are the rules, tools and practices for writing Python that people can read
 
 ## Use it in 60 seconds
 
-**Humans:** read the [principles](docs/00-principles.md), skim the [rule index](docs/rules.md), and open the [interactive explorer](site/index.html).
+**Humans:** read the [principles](docs/00-principles.md), skim the [rule index](docs/rules.md), and open the **[interactive site](https://rsaz.github.io/PythonCodingGuidelines/)**.
 
 **Your repo:** copy the templates and adapt them:
 
